@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+
+  <h1>Características de <%= producto.nombre %></h1>
+<a href="/admin/lista-caracteristicas/<%= producto.id %>/nueva">Agregar Característica</a>
+
+<table border="1" cellpadding="5">
+  <thead>
+    <tr>
+      <th>Nombre</th>
+      <th>Valor</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% caracteristicas.forEach(c => { %>
+      <tr>
+        <td><%= c.nombre_caracteristica %></td>
+        <td><%= c.valor_caracteristica %></td>
+        <td>
+          <a href="/admin/lista-caracteristicas/<%= producto.id %>/<%= c.id %>/editar">Editar</a> |
+          <a href="/admin/lista-caracteristicas/<%= producto.id %>/<%= c.id %>/eliminar">Eliminar</a>
+        </td>
+      </tr>
+    <% }) %>
+    <% if(caracteristicas.length === 0) { %>
+      <tr><td colspan="3">No hay características</td></tr>
+    <% } %>
+  </tbody>
+</table>
+
+  
+</body>
+</html>

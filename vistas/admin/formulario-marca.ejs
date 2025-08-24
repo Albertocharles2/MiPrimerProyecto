@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario marca</title>
+</head>
+<body>
+
+    <h2><%= modo === 'editar' ? 'Editar Marca' : 'Agregar Marca' %></h2>
+
+<form action="<%= modo === 'editar' ? '/marcas/editar/' + marca.id : '/marcas/agregar' %>" method="POST">
+  <label>Nombre:</label><br>
+  <input type="text" name="nombre" value="<%= marca.nombre || '' %>" required><br><br>
+
+  <label>Descripción:</label><br>
+  <textarea name="descripcion" rows="4"><%= marca.descripcion || '' %></textarea><br><br>
+
+  <button type="submit"><%= modo === 'editar' ? 'Actualizar' : 'Guardar' %></button>
+</form>
+
+<a href="/marca">Volver al listado</a>
+
+    
+</body>
+</html>

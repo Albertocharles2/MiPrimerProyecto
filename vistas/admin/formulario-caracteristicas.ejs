@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+  <h1><%= caracteristica ? 'Editar' : 'Nueva' %> Característica</h1>
+
+  <form action="<%= caracteristica ? `/admin/lista-caracteristicas/${idProducto}/${caracteristica.id}/editar` : `/admin/lista-caracteristicas/${idProducto}/nueva` %>" method="POST">
+    <div>
+      <label>Nombre:</label><br>
+      <input type="text" name="nombre_caracteristica" value="<%= caracteristica ? caracteristica.nombre_caracteristica : '' %>" required>
+    </div>
+  
+    <div>
+      <label>Valor:</label><br>
+      <input type="text" name="valor_caracteristica" value="<%= caracteristica ? caracteristica.valor_caracteristica : '' %>" required>
+    </div>
+  
+    <button type="submit"><%= caracteristica ? 'Actualizar' : 'Guardar' %></button>
+  </form>
+  
+  <a href="/admin/lista-caracteristicas/<%= idProducto %>">Volver a la lista</a>
+  
+    
+</body>
+</html>

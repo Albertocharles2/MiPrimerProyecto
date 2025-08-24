@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= modo === 'editar' ? 'Editar Categoría' : 'Agregar Categoría' %></title>
+</head>
+<body>
+
+<h2><%= modo === 'editar' ? 'Editar Categoría' : 'Agregar Categoría' %></h2>
+
+<form action="<%= modo === 'editar' ? '/categoria/editar/' + categoria.id : '/categoria/agregar' %>" method="POST">
+  <div>
+    <label for="nombre">Nombre:</label><br>
+    <input type="text" id="nombre" name="nombre" value="<%= categoria.nombre || '' %>" required>
+  </div>
+
+  <div>
+    <label for="descripcion">Descripción:</label><br>
+    <textarea id="descripcion" name="descripcion" rows="4"><%= categoria.descripcion || '' %></textarea>
+  </div>
+
+  <br>
+  <button type="submit"><%= modo === 'editar' ? 'Actualizar' : 'Guardar' %></button>
+  <a href="/admin/listar-categorias">Cancelar</a>
+</form>
+
+</body>
+</html>

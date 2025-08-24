@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Super Tienda</title>
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+
+          <!-- ENCABEZADO -->
+  <header class="header">
+    <div class="contenedor-header">
+      <div class="logo">
+        <!-- Coloca tu logo si tienes -->
+         <img src="/uploads/logo.png" alt="Logo Better Market" />
+        <h1> </h1>
+      </div>
+      <h2> Berstore</h2>
+      <a href="/carrito" class="carrito">
+        <img src="/uploads/carrito.png" alt="Carrito" class="icono-carrito" />
+        <span class="contador-carrito"><%= totalCarrito %></span>
+      </a>
+    </div>
+  
+  </header>
+      
+
+   <!-- MENÚ DE NAVEGACIÓN -->
+      <nav class="navbar">
+    <!-- Enlaces principales -->
+    <div class="navbar-links">
+      <a href="#">Inicio</a>
+      <a href="/categoria/Moda">Moda</a>
+      <a href="/categoria/zapatilla"> zapatilla</a>
+      <a href="/categoria/perfumeria">perfume</a>
+    </div>
+    
+    <!-- Menú de cuenta de usuario (derecha) -->
+    <div class="cuenta-container">
+      <button id="btnCuenta" class="btn-cuenta">Mi cuenta ⌄</button>
+      <div id="menuCuenta" class="menucuenta oculto">
+        <a href="/perfil">👤 Ver perfil</a>
+        <a href="/pedido">❗ Registrar domicilio</a>
+        <a href="/usuario/pedido">✏️ Editar domicilio</a>
+        <a href="/logout">🚪 Cerrar sesión</a>
+      </div>
+  </nav>
+  
+
+              <!-- CONTENIDO -->
+  <main class="container">
+
+    <!-- Botón Filtros -->
+    <button id="btnFiltros" class="btn-filtros">☰ Filtros</button>
+
+    <!-- ASIDE FILTROS -->
+    <aside class="barra-lateral oculto" id="barraLateral">
+      <button class="btn-cerrar" id="btnCerrar">&times;</button>
+      <form action="/buscar" method="GET">
+        <input type="text" name="q" placeholder="Buscar productos..." />
+        <button type="submit">Buscar</button>
+      </form>
+
+      <h3>Categorías</h3>
+      <a href="/contacto">Contáctanos</a>
+      <ul>
+        <% categorias.forEach(cat => { %>
+          <li><a href="/categoria/<%= cat.nombre %>"><%= cat.nombre %></a></li>
+        <% }) %>
+      </ul>
+    </aside>
+
+    <!-- PRODUCTOS -->
+    <section class="producto-container">
+      <% productos.forEach(p => { %>
+        <article class="producto-card">
+          <div class="producto-imag-wrapper">
+            <% if (p.imagen_url.startsWith('http')) { %>
+              <img src="<%= p.imagen_url %>" alt="Imagen de <%= p.nombre %>" loading="lazy" />
+            <% } else { %>
+              <img src="<%= '/' + p.imagen_url.replace(/^\/|^\//, '') %>" alt="Imagen de <%= p.nombre %>" loading="lazy" />
+            <% } %>
+          </div>
+
+          <h3 class="producto-nombre"><%= p.nombre %></h3>
+          <h3 class="producto-Marca"><%= p.marcaNombre || 'Sin marca' %></h3>
+
+          <p class="producto-descripcion"><%= p.descripcion %></p>
+          <p class="precio">Precio normal (IVA incluido): $<%= p.precioVenta.toLocaleString('es-CL') %></p>
+          <% if (p.precio_oferta) { %>
+            <p class="precio-oferta"> precio Oferta: $<%= p.precio_oferta.toLocaleString('es-CL') %></p>
+          <% } %>
+          <% if (p.stock) { %>
+            <p class="stock">Stock disponible: <%= p.stock %></p>
+          <% } %>
+          <div class="cantidad-container">
+            <label for="cantidad-<%= p.id %>">Cantidad</label>
+            <input type="number" id="cantidad-<%= p.id %>" name="cantidad" value="1" min="1" max="<%= p.cantidad || p.stock || 10 %>" />
+          </div>
+
+          <div class="producto-accion">
+            <form action="/agregar-carrito/<%= p.id %>" method="get">
+              <button type="submit">  Agregar al carrito</button>
+            </form>
+            <a href="/producto/<%= p.id %>" class="btn-ver">  Ver más</a>
+          </div>
+        </article>
+      <% }) %>
+    </section>
+
+  </main>
+
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="footer">
+    <p>© 2025 Berstore. Todos los derechos reservados.</p>
+  </footer>
+
+  <!-- SCRIPTS -->
+  <script src="/js/funciones.js"></script>
+  <script src="/js/panel.js"></script>
+
+</body>
+</html>
+

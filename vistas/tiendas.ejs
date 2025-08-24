@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Berstore</title>
+  <link rel="stylesheet" href="/css/estilo.css" />
+</head>
+<body class="body-principal">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="contenedor-header">
+      <div class="logo">
+        <img src="/uploads/logo.png" alt="Logo Berstore" />
+        <h1>Berstore</h1>
+      </div>
+
+      <nav class="menu-cuenta">
+        <a href="/login">Iniciar Sesión</a>
+        <a href="/registrar-usuario">Crear Cuenta</a>
+        
+      </nav>
+
+      <a href="/carrito" class="carrito">
+        <img src="/uploads/carrito.png" alt="Carrito" class="icono-carrito" />
+        <span class="contador-carrito"><%= totalCarrito || 0 %></span>
+      </a>
+    </div>
+  </header>
+
+  <!-- NAV PRINCIPAL -->
+  <nav class="navbar">
+    <a href="/">Inicio</a>
+    <a href="/categoria/Moda">Moda</a>
+    <a href="/categoria/zapatilla">Zapatilla</a>
+    <a href="/categoria/perfumeria">Perfume</a>
+    
+  </nav>
+
+  <!-- CONTENIDO -->
+  <main class="container">
+
+    <!-- Botón Filtros -->
+    <button id="btnFiltros" class="btn-filtros">☰ Filtros</button>
+
+    <!-- ASIDE FILTROS -->
+    <aside class="barra-lateral oculto" id="barraLateral">
+      <button class="btn-cerrar" id="btnCerrar">&times;</button>
+      <form action="/buscar" method="GET">
+        <input type="text" name="q" placeholder="Buscar productos..." />
+        <button type="submit">Buscar</button>
+      </form>
+
+      <h3>Categorías</h3>
+      <ul>
+         <a href="/contacto">Contáctanos</a>
+      
+        <% categorias.forEach(cat => { %>
+          <li><a href="/categoria/<%= cat.nombre %>"><%= cat.nombre %></a></li>
+        <% }) %>
+        
+      </ul>
+    </aside>
+
+    <!-- PRODUCTOS -->
+    <section class="producto-container">
+      <% productos.forEach(p => { %>
+        <article class="producto-card">
+          <!-- Imagen del producto -->
+          <div class="producto-imag-wrapper">
+            <% if (p.precio_oferta) { %>
+              <div class="badge-oferta">OFERTA</div>
+            <% } %>
+            <% if (p.imagen_url.startsWith('http')) { %>
+              <img src="<%= p.imagen_url %>" alt="Imagen de <%= p.nombre %>" loading="lazy" />
+            <% } else { %>
+              <img src="<%= '/' + p.imagen_url.replace(/^\/|^\//, '') %>" alt="Imagen de <%= p.nombre %>" loading="lazy" />
+            <% } %>
+          </div>
+
+          <!-- Contenido del producto -->
+          <div class="producto-content">
+            <h3 class="producto-nombre"><%= p.nombre %></h3>
+            <h3 class="producto-Marca"><%= p.marcaNombre || 'Sin marca' %></h3>
+              
+            <p class="producto-descripcion"><%= p.descripcion %></p>
+            <p>  <%= p.medidaNombre || "Sin medida" %>
+            <!-- Precios -->
+               <div class="precio-container">
+  <% if (p.precio_oferta) { %>
+    <div class="precio-normal">
+      <span class="label">Precio Normal (IVA incluido):</span>
+      <span class="valor">$<%= p.precioVenta.toLocaleString('es-CL') %> CLP</span>
+    </div>
+    <div class="precio-oferta">
+      <span class="label">Precio Oferta:</span>
+      <span class="valor">$<%= p.precio_oferta.toLocaleString('es-CL') %> CLP</span>
+    </div>
+  <% } else { %>
+    <div class="precio">
+      <span class="label">Precio:</span>
+      <span class="valor">$<%= p.precioVenta.toLocaleString('es-CL') %> CLP</span>
+    </div>
+  <% } %>
+</div>
+            
+            <!-- Stock -->
+            <% if (p.stock && p.stock > 0) { %>
+              <div class="stock">Stock: <%= p.stock %> unidades</div>
+            <% } %>
+            
+            <!-- Cantidad -->
+            <div class="cantidad-container">
+              <label for="cantidad-<%= p.id %>">Cantidad</label>
+              <input type="number" id="cantidad-<%= p.id %>" name="cantidad" value="1" min="1" max="<%= p.cantidad || p.stock || 10 %>" />
+            </div>
+
+            <!-- Acciones -->
+            <div class="producto-accion">
+              <form action="/agregar-carrito/<%= p.id %>" method="post">
+                <input type="hidden" name="cantidad" value="1" />
+                <input type="hidden" name="id_Producto_Variedades" value="<%= p.id_variedad || '' %>">
+                <button type="submit">
+                  🛍️ Agregar al carrito
+                </button>
+              </form>
+              <a href="/producto/<%= p.id %>" class="btn-ver">
+                👁️ Ver más
+              </a>
+            </div>
+            
+          </div>
+        </article>
+      <% }) %>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p>© 2025 Berstore. Todos los derechos reservados.</p>
+  </footer>
+
+  <!-- SCRIPTS -->
+  <script>
+    const btnFiltros = document.getElementById('btnFiltros');
+    const barraLateral = document.getElementById('barraLateral');
+    const btnCerrar = document.getElementById('btnCerrar');
+
+    btnFiltros?.addEventListener('click', () => barraLateral.classList.toggle('oculto'));
+    btnCerrar?.addEventListener('click', () => barraLateral.classList.add('oculto'));
+  </script>
+  <script src="/js/funciones.js"></script>
+</body>
+</html>

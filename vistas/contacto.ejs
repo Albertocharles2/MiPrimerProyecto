@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contáctanos - Berstore</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  body { font-family:'Inter',sans-serif; margin:0; background:#f7fafc; color:#2d3748; }
+  h1,h2,h3 { margin:0; }
+  a { text-decoration:none; color: inherit; }
+
+  .contacto-hero { background: linear-gradient(135deg,#667eea,#764ba2); color:white; padding:4rem 1rem; text-align:center;}
+  .contacto-hero h1 { font-size:2.5rem; }
+
+  .contacto-container { max-width:1200px; margin:0 auto; padding:2rem 1rem; display:grid; gap:2rem; grid-template-columns:1fr; }
+  @media(min-width:992px){ .contacto-container { grid-template-columns:1fr 1fr; } }
+
+  .contacto-info, .contacto-form, .mapa { background:white; border-radius:16px; padding:2rem; box-shadow:0 4px 20px rgba(0,0,0,0.08); }
+
+  .contacto-info h2, .contacto-form h2 { font-size:1.75rem; margin-bottom:1.5rem; }
+
+  .info-item { display:flex; align-items:flex-start; margin-bottom:1rem; }
+  .info-item i { font-size:1.5rem; margin-right:1rem; color:#667eea; }
+
+  .info-content h3 { font-size:1.1rem; margin-bottom:0.25rem; }
+  .info-content p, .info-content a { margin:0; color:#4a5568; }
+
+  .horario p { display:flex; justify-content:space-between; margin:0.25rem 0; }
+  .redes-sociales { display:flex; gap:0.5rem; margin-top:1rem; }
+  .red-social { display:flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; color:white; font-size:1rem; }
+  .red-social.facebook { background:#4267B2; }
+  .red-social.instagram { background:#C13584; }
+  .red-social.twitter { background:#1DA1F2; }
+  .red-social.whatsapp { background:#25D366; }
+
+  .form-group { margin-bottom:1rem; }
+  .form-group label { display:block; margin-bottom:0.25rem; }
+  .form-control { width:100%; padding:0.5rem 0.75rem; border:1px solid #cbd5e0; border-radius:6px; }
+  .btn-enviar { background:#667eea; color:white; border:none; padding:0.75rem; border-radius:6px; cursor:pointer; width:100%; }
+  .btn-enviar:hover { background:#5a67d8; }
+
+  .mapa iframe { width:100%; height:300px; border:0; border-radius:16px; }
+
+  .mensaje-respuesta { padding:0.5rem; border-radius:6px; margin-bottom:1rem; font-weight:500; }
+  .mensaje-respuesta.exito { background:#d1fae5; color:#065f46; }
+  .mensaje-respuesta.error { background:#fee2e2; color:#b91c1c; }
+</style>
+</head>
+<body>
+
+<section class="contacto-hero">
+  <h1>Contáctanos</h1>
+</section>
+
+<div class="contacto-container">
+
+  <!-- Información de contacto -->
+  <div class="contacto-info">
+    <h2>Información de Contacto</h2>
+    <div class="info-item">
+      <i class="fas fa-map-marker-alt"></i>
+      <div class="info-content">
+        <h3>Dirección</h3>
+        <p>Av. San Luis #619, Quilicura, Santiago, Chile</p>
+      </div>
+    </div>
+    <div class="info-item">
+      <i class="fas fa-phone-alt"></i>
+      <div class="info-content">
+        <h3>Teléfono</h3>
+        <p><a href="tel:+56936775384">+56 9 3677 53 84</a></p>
+      </div>
+    </div>
+    <div class="info-item">
+      <i class="fas fa-envelope"></i>
+      <div class="info-content">
+        <h3>Correo</h3>
+        <p><a href="mailto:albertocharles162@gmail.com">albertocharles162@gmail.com</a></p>
+      </div>
+    </div>
+    <div class="horario">
+      <h3>Horario de Atención</h3>
+      <p><span>Lunes - Viernes:</span> <span>9:00 AM - 7:00 PM</span></p>
+      <p><span>Sábado:</span> <span>9:00 AM - 6:00 PM</span></p>
+      <p><span>Domingo:</span> <span>Cerrado</span></p>
+    </div>
+
+    <!-- Redes sociales dentro de la tarjeta -->
+    <div class="redes-sociales">
+      <a href="https://web.facebook.com/zotet.tetzoo" class="red-social facebook"><i class="fab fa-facebook-f"></i></a>
+      <a href="#" class="red-social instagram"><i class="fab fa-instagram"></i></a>
+      <a href="#" class="red-social twitter"><i class="fab fa-twitter"></i></a>
+      <a href="#" class="red-social whatsapp"><i class="fab fa-whatsapp"></i></a>
+    </div>
+  </div>
+
+  <!-- Formulario -->
+  <div class="contacto-form">
+    <h2>Envíanos un Mensaje</h2>
+
+    <!-- Mensaje dinámico -->
+    <% if (typeof mensajeExito !== 'undefined') { %>
+      <div class="mensaje-respuesta exito" role="alert"><%= mensajeExito %></div>
+    <% } %>
+    <% if (typeof mensajeError !== 'undefined') { %>
+      <div class="mensaje-respuesta error" role="alert"><%= mensajeError %></div>
+    <% } %>
+
+    <form action="/enviar-contacto" method="POST" autocomplete="off">
+      <div class="form-group">
+        <label for="nombre">Nombre *</label>
+        <input type="text" id="nombre" name="nombre" class="form-control" required minlength="3">
+      </div>
+      <div class="form-group">
+        <label for="correo">Correo *</label>
+        <input type="email" id="correo" name="correo" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label for="telefono">Teléfono</label>
+        <input type="tel" id="telefono" name="telefono" class="form-control" pattern="[0-9+ ]{8,15}">
+      </div>
+      <div class="form-group">
+        <label for="asunto">Asunto</label>
+        <input type="text" id="asunto" name="asunto" class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="mensaje">Mensaje *</label>
+        <textarea id="mensaje" name="mensaje" class="form-control" required minlength="10"></textarea>
+      </div>
+      <button type="submit" class="btn-enviar"><i class="fas fa-paper-plane"></i> Enviar</button>
+    </form>
+  </div>
+
+</div>
+
+<!-- Mapa -->
+<div class="contacto-container">
+  <div class="mapa">
+    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3329.123456789012!2d-70.782123456789!3d-33.388123456789!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9662c123456789ab%3A0xabcdef123456789!2sSan%20Luis%2C%20Quilicura%2C%20Santiago%2C%20Chile!5e0!3m2!1ses-419!2scl!4v0000000000000!5m2!1ses-419!2scl" allowfullscreen="" loading="lazy"></iframe>
+  </div>
+</div>
+
+</body>
+</html>

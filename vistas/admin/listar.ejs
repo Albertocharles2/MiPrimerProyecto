@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Listado de Productos</title>
+</head>
+<body>
+    <li><a href="/logout">Cerrar Sesión</a></li>
+    <h1>Listado de Productos</h1>
+      <a href="/agregar">Agregar Nuevo Producto</a>
+        <!-- Productos -->
+    <ul>
+      <% productos.forEach(p => { %>
+        <li>
+          <strong><%= p.nombre %></strong><br />
+         
+
+          <% if (p.imagen_url.startsWith('http')) { %>
+            <img src="<%= p.imagen_url %>" width="100" alt="Imagen de <%= p.nombre %>" /><br />
+          <% } else { %>
+            <img src="<%= '/' + p.imagen_url.replace(/^\/+/, '') %>" width="100" alt="Imagen de <%= p.nombre %>" /><br />
+          <% } %>
+
+
+          <% if (p.cantidad != null) { %>
+            <p>Cantidad: <%= p.cantidad %></p>
+          <% } %>
+
+          <% if (p.stock != null) { %>
+            <p>Stock disponible: <%= p.stock %></p>
+          <% } %>
+
+
+     
+
+             <%= p.descripcion %><br />
+            <p class="precio">Precio base: $<%= p.precio.toLocaleString('es-CL') %> CLP</p>
+          <p class="precio">Precio nolmar: $<%= p.precioVenta.toLocaleString('es-CL') %> CLP</p>
+          <p class="precio">Precio oferta: $<%= p.precio_oferta.toLocaleString('es-CL') %> CLP</p>
+        <form action="/editar/<%= p.id %>" method="get" style="display:inline;">
+            <button type="submit">Editar</button>
+        </form>
+        <form action="/eliminar/<%= p.id %>" method="post" style="display:inline;" onsubmit="return confirm('¿Estás seguro de eliminar este producto?');">
+            <button type="submit">Eliminar</button>
+        </form>
+        <br><br>
+      </li>
+  <% }) %>
+</ul>
+
+</body>
+</html>
+
+
+

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= producto.nombre %> - Detalle</title>
+ 
+  <style>
+    /* Reset básico */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #333;
+}
+
+/* Contenedor general */
+body {
+  background-color: #f9f9f9;
+  padding: 20px;
+}
+
+/* Barra superior */
+.barra-superior {
+  background-color: #004aad;
+  color: white;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.contenedor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo img {
+  height: 40px;
+}
+
+.carrito-container {
+  position: relative;
+  cursor: pointer;
+}
+
+.icono-carrito {
+  width: 30px;
+  height: 30px;
+}
+.barra-superior {
+  position: relative;
+}
+
+.contador-carrito {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  background-color: #e63946;
+  color: white;
+  font-size: 14px;
+  padding: 2px 7px;
+  border-radius: 50%;
+  font-weight: bold;
+}
+
+/* Contenido principal */
+.detalle-producto {
+  background-color: white;
+  max-width: 400px;
+  margin: 30px auto;
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.1);
+}
+
+.detalle-producto h1 {
+  margin-bottom: 20px;
+  color: #004aad;
+}
+
+.detalle-producto img {
+  display: block;
+  max-width: 300px;
+  width: 100%;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  object-fit: cover;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.detalle-producto p {
+  margin-bottom: 15px;
+  font-size: 16px;
+}
+
+.detalle-producto strong {
+  color: #222;
+}
+
+/* Formulario */
+form label {
+  display: block;
+  margin: 10px 0 5px;
+  font-weight: 600;
+  color: #555;
+}
+
+form select,
+form input[type="number"] {
+  width: 100%;
+  max-width: 200px;
+  padding: 8px 10px;
+  border: 1.5px solid #ccc;
+  border-radius: 5px;
+  font-size: 16px;
+  transition: border-color 0.3s ease;
+}
+
+form select:focus,
+form input[type="number"]:focus {
+  outline: none;
+  border-color: #004aad;
+}
+
+form button {
+  margin-top: 25px;
+  background-color: #004aad;
+  color: white;
+  border: none;
+  padding: 12px 30px;
+  border-radius: 6px;
+  font-size: 18px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  display: inline-block;
+}
+
+form button:hover {
+  background-color: #002f6c;
+}
+
+/* Características */
+.detalle-producto h3 {
+  margin-top: 30px;
+  margin-bottom: 15px;
+  color: #004aad;
+}
+
+.detalle-producto ul {
+  list-style-type: disc;
+  padding-left: 20px;
+  margin-bottom: 30px;
+}
+
+.detalle-producto ul li {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+.caracteristicas-producto {
+  margin-top: 20px;
+  padding: 15px;
+  background-color: #f1f5f9;
+  border-radius: 8px;
+  max-width: 600px;
+  transition: max-height 0.3s ease, opacity 0.3s ease;
+  overflow: hidden;
+  max-height: 1000px; /* valor alto para cuando está visible */
+  opacity: 1;
+}
+
+.caracteristicas-producto.oculto {
+  max-height: 0;
+  opacity: 0;
+  padding: 0 15px;
+  pointer-events: none;
+}
+
+
+/* Responsive */
+@media (max-width: 600px) {
+  .detalle-producto {
+    padding: 20px;
+  }
+
+  form select,
+  form input[type="number"] {
+    max-width: 100%;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <header class="barra-superior">
+      <div class="contenedor-header">
+      <div class="logo">
+        <img src="/uploads/logo.png" alt="Logo Berlande" />
+        <h1>Berlande</h1>
+      </div>
+
+    <a href="/carrito">
+      <div class="carrito-container">
+        <img src="/uploads/carrito.png" alt="Carrito" class="icono-carrito">
+        <span class="contador-carrito"><%= totalCarrito || 0 %></span>
+      </div>
+    </a>
+  </header>
+
+  <main class="detalle-producto">
+    <h1><%= producto.nombre %></h1>
+
+       <form action="/agregar-carrito/<%= producto.id %>" method="post">
+      <% if (producto.imagen_url) { %>
+        <img src="/<%= producto.imagen_url.replace(/^\/+/, '') %>" alt="Imagen del producto" style="max-width: 300px;">
+      <% } else { %>
+        <p>Sin imagen disponible.</p>
+      <% } %>
+
+      <p><strong>Precio:</strong> $<%= producto.precioVenta %>  CLP</p>
+   
+
+       <% if (producto.marcaNombre) { %>
+  <p><strong>Marca:</strong> <%= producto.marcaNombre %></p>
+<% } %>
+
+  
+<% if (variedades && variedades.length > 0) { %>
+  <label for="variedad">Selecciona Variedad (Color | Talla):</label>
+  <select name="id_Producto_Variedades" id="variedad" required>
+    <option value="">-- Selecciona una opción --</option>
+    <% variedades.forEach(v => { %>
+      <option value="<%= v.id %>">
+        Color: <%= v.color %> | Talla: <%= v.talla %> | Stock: <%= v.stock %> | Precio: $<%= Number(v.precio).toFixed(2) %>
+      </option>
+    <% }) %>
+  </select>
+<% } %>
+
+   
+          <p><strong>Stock disponible:</strong> <%= producto.stock %></p>
+
+      <label for="cantidad">Cantidad:</label>
+     <input type="number" id="cantidad" name="cantidad" value="1" min="1" max="<%= producto.stock %>" required>
+      <br><br>
+   
+         
+            <button type="submit">Agregar al Carrito</button>
+
+         <button id="btn-ver-caracteristicas" type="button">Ver características</button>
+      <% if (caracteristicas && caracteristicas.length > 0) { %>
+        <h3>Características del producto</h3>
+        <ul>
+          <% caracteristicas.forEach(car => { %>
+            <li><strong><%= car.nombre_caracteristica %>:</strong> <%= car.valor_caracteristica %></li>
+          <% }) %>
+        </ul>
+              
+       
+      <% } %>
+
+     
+    </form>
+  </main>
+<script>
+  const btn = document.getElementById('btn-ver-caracteristicas');
+  const seccion = document.getElementById('caracteristicas-producto');
+
+  btn.addEventListener('click', () => {
+    seccion.classList.toggle('oculto');
+    btn.textContent = seccion.classList.contains('oculto') ? 'Ver características' : 'Ocultar características';
+  });
+</script>
+
+
+
+</body>
+</html>

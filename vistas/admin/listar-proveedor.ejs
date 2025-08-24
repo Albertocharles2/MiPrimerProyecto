@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proveedor listas</title>
+</head>
+<body>
+
+
+    
+</body>
+</html><h1>Lista de Proveedores</h1>
+<a href="/proveedor/agregar">Agregar nuevo proveedor</a>
+<table border="1">
+  <tr>
+    <th>ID</th>
+    <th>NombreEmpresa</th>
+    <th>Contacto</th>
+    <th>Teléfono</th>
+    <th>Email</th>
+    <th>Acciones</th>
+  </tr>
+  <% proveedores.forEach(p => { %>
+    <tr>
+      <td><%= p.id %></td>
+      <td><%= p.nombreEmpresa %></td>
+      <td><%= p.contacto %></td>
+      <td><%= p.telefono %></td>
+      <td><%= p.email %></td>
+      <td>
+        <a href="/proveedor/editar/<%= p.id %>">Editar</a> |
+        <a href="/proveedor/eliminar/<%= p.id %>" onclick="return confirm('¿Eliminar este proveedor?')">Eliminar</a>
+          Eliminar
+        </a>
+      </td>
+    </tr>
+  <% }) %>
+</table>

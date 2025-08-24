@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+
+  <h1>Variedades de <%= producto.nombre %></h1>
+  <a href="/admin/lista-variedades/<%= producto.id %>/variedades/nueva">Agregar Variedad</a>
+  
+  <table border="1" cellpadding="5">
+    <thead>
+      <tr>
+        <th>Color</th>
+        <th>Talla</th>
+        <th>Stock</th>
+        <th>Precio</th>
+        <th>Imagen</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% variedades.forEach(v => { %>
+        <tr>
+          <td><%= v.color %></td>
+          <td><%= v.talla %></td>
+          <td><%= v.stock %></td>
+          <td>$<%= v.precio %></td>
+          <td>
+            <% if(v.imagen_url) { %>
+              <img src="/uploads/<%= v.imagen_url %>" alt="Imagen" width="50">
+            <% } else { %>
+              <span>Sin imagen</span>
+            <% } %>
+          </td>
+          <td>
+            <a href="/admin/lista-variedades/<%= producto.id %>/variedades/<%= v.id %>/editar">Editar</a> |
+            <a href="/admin/lista-variedades/<%= producto.id %>/variedades/<%= v.id %>/eliminar">Eliminar</a>
+          </td>
+        </tr>
+      <% }) %>
+      <% if(variedades.length === 0) { %>
+        <tr><td colspan="6">No hay variedades</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+  
+
+  
+</body>
+</html>

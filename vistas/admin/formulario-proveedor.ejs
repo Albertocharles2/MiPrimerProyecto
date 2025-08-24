@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>formulario</title>
+</head>
+<body>
+  <form method="POST" action="<%= modo === 'editar' ? '/admin/proveedor/editar/' + proveedor.id : '/admin/proveedor/agregar' %>">
+    <label>Empresa:</label><br>
+    <input type="text" name="nombreempresa" value="<%= proveedor?.nombreEmpresa || '' %>" required><br><br>
+  
+    <label>Contacto:</label><br>
+    <input type="text" name="contacto" value="<%= proveedor?.contacto || '' %>"><br><br>
+  
+    <label>Teléfono:</label><br>
+    <input type="text" name="telefono" value="<%= proveedor?.telefono || '' %>"><br><br>
+  
+    <label>Dirección:</label><br>
+    <input type="text" name="direccion" value="<%= proveedor?.direccion || '' %>"><br><br>
+  
+    <label>Email:</label><br>
+    <input type="email" name="email" value="<%= proveedor?.email || '' %>"><br><br>
+  
+    <button type="submit"><%= modo === 'editar' ? 'Actualizar' : 'Guardar' %></button>
+  </form>
+  
+    <a href="/proveedor">Volver</a>
+    
+
+
+
+    
+</body>
+</html>

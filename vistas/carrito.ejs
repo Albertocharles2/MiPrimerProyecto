@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrito de Compras</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #f4f6f8; padding-top: 70px; }
+    h1 { text-align: center; color: #1976d2; margin: 20px 0; }
+
+    table {
+      width: 90%;
+      max-width: 800px;
+      margin: 20px auto;
+      border-collapse: collapse;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      background: #fff;
+    }
+
+    th, td { padding: 12px; text-align: center; }
+    th { background-color: #1976d2; color: white; font-weight: bold; }
+    tr:nth-child(even) { background: #f9f9f9; }
+
+    td img { width: 60px; height: auto; border-radius: 6px; }
+
+    a.button, button {
+      margin: 10px 5px;
+      padding: 10px 18px;
+      border-radius: 5px;
+      border: none;
+      background: #1976d2;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    a.button:hover, button:hover { background: #125ea7; }
+
+    .acciones { text-align: center; margin: 30px 0; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      table, thead, tbody, th, td, tr { display: block; width: 100%; }
+      thead tr { display: none; }
+      tr { margin-bottom: 20px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.05); padding: 10px; border-radius: 8px; }
+      td { text-align: right; padding: 8px 10px; position: relative; }
+      td::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 10px;
+        font-weight: bold;
+        text-align: left;
+      }
+      td img { display: block; margin: 0 auto 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<h1>Carrito de Compras</h1>
+
+<% if (carrito && carrito.length > 0) { %>
+  <table>
+    <thead>
+      <tr>
+        <th>Producto</th>
+        <th>Marca</th>
+        <th>Color</th>
+        <th>Talla</th>
+        <th>Precio</th>
+        <th>Cantidad</th>
+        <th>Subtotal</th>
+        <th>Acción</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% carrito.forEach(item => { %>
+        <tr>
+          <td data-label="Producto">
+            <img src="<%= item.imagen %>" alt="<%= item.nombre %>"><br>
+            <%= item.nombre %>
+          </td>
+          <td data-label="Marca"><%= item.marca %></td>
+          <td data-label="Color"><%= item.color %></td>
+          <td data-label="Talla"><%= item.talla %></td>
+          <td data-label="Precio">$<%= item.precio.toFixed(2) %></td>
+          <td data-label="Cantidad"><%= item.cantidad %></td>
+          <td data-label="Subtotal">$<%= (item.precio * item.cantidad).toFixed(2) %></td>
+          <td data-label="Acción">
+            <form action="/carrito/actualizar" method="POST" style="display:inline;">
+              <input type="hidden" name="idproducto" value="<%= item.idProducto %>">
+              <input type="hidden" name="accion" value="restar">
+              <button type="submit">➖</button>
+            </form>
+            <form action="/carrito/actualizar" method="POST" style="display:inline;">
+              <input type="hidden" name="idproducto" value="<%= item.idProducto %>">
+              <input type="hidden" name="accion" value="sumar">
+              <button type="submit">➕</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+
+  <p style="text-align:center; margin-top:20px;"><strong>Subtotal: $<%= subtotal.toFixed(2) %></strong></p>
+  <p style="text-align:center;"><strong>Total a Pagar: $<%= totalFinal.toFixed(2) %></strong></p>
+
+  <% } else { %>
+    <p style="text-align:center;">Tu carrito está vacío.</p>
+  <% } %>
+  <div class="acciones">
+    <a class="button" href="<%= usuario ? '/usuario/panel' : '/' %>">Seguir comprando</a>
+    <a class="button" href="/pagar">Continuar con la compra</a>
+  </div>
+
+
+
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compras del Cliente</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f8; margin:0; padding:20px; }
+    h1 { color: #1976d2; text-align: center; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { padding: 10px; border: 1px solid #ddd; text-align: left; }
+    th { background: #1976d2; color: #fff; }
+    select { padding: 5px; margin-right: 10px; }
+    form { margin-bottom: 15px; }
+    img { width: 50px; height: 50px; object-fit: cover; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Compras del Cliente</h1>
+
+  <!-- FILTROS -->
+  <form method="GET">
+    <label>Marca:</label>
+    <select name="marca">
+      <option value="">Todas</option>
+      <% marcas.forEach(m => { %>
+        <option value="<%= m %>" <%= marcaSeleccionada === m ? 'selected' : '' %>><%= m %></option>
+      <% }) %>
+    </select>
+
+    <label>Categoría:</label>
+    <select name="categoria">
+      <option value="">Todas</option>
+      <% categorias.forEach(c => { %>
+        <option value="<%= c %>" <%= categoriaSeleccionada === c ? 'selected' : '' %>><%= c %></option>
+      <% }) %>
+    </select>
+
+    <button type="submit">Filtrar</button>
+  </form>
+
+  <!-- TABLA DE COMPRAS -->
+  <table>
+    <thead>
+      <tr>
+        <th>Factura #</th>
+        <th>Producto</th>
+        <th>Marca</th>
+        <th>Categoría</th>
+        <th>Color</th>
+        <th>Talla</th>
+        <th>Cantidad</th>
+        <th>Precio Unitario</th>
+        <th>Subtotal</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (ventas.length === 0) { %>
+        <tr>
+          <td colspan="9" style="text-align:center;">No hay compras para mostrar</td>
+        </tr>
+      <% } else { %>
+        <% ventas.forEach(item => { %>
+          <tr>
+            <td><%= item.facturaId %></td>
+            <td><%= item.producto %></td>
+            <td><%= item.marca || 'Sin marca' %></td>
+            <td><%= item.categoria || 'Sin categoría' %></td>
+            <td><%= item.color || '-' %></td>
+            <td><%= item.talla || '-' %></td>
+            <td><%= item.cantidad %></td>
+            <td>$<%= Number(item.precioUnitario).toFixed(2) %></td>
+            <td>$<%= (item.cantidad * item.precioUnitario).toFixed(2) %></td>
+          </tr>
+        <% }) %>
+      <% } %>
+    </tbody>
+  </table>
+  <a href="/admin/panel">Volver al Panel</a>
+     <footer>
+       <p>© 2025 Webtienda. Todos los derechos reservados.</p>
+     </footer>
+</body>
+</html>

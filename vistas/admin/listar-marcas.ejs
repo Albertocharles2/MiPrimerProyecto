@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Listar marca</title>
+</head>
+<body>
+
+    <h2>Listado de Marcas</h2>
+<a href="/marca/agregar">Agregar Marca</a>
+
+<table border="1" cellpadding="5">
+  <tr>
+    <th>ID</th>
+    <th>Nombre</th>
+    <th>Descripción</th>
+    <th>Creado</th>
+    <th>Acciones</th>
+  </tr>
+  <% marcas.forEach(m => { %>
+    <tr>
+      <td><%= m.id %></td>
+      <td><%= m.nombre %></td>
+      <td><%= m.descripcion %></td>
+      <td><%= m.fecha_creacion.toLocaleDateString() %></td>
+      <td>
+        <a href="/marcas/editar/<%= m.id %>">Editar</a> |
+        <a href="/marcas/eliminar/<%= m.id %>" onclick="return confirm('¿Eliminar esta marca?')">Eliminar</a>
+      </td>
+    </tr>
+  <% }) %>
+</table>
+
+    
+</body>
+</html>

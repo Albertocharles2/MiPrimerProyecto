@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Panel de Pago</title>
+</head>
+<body>
+
+  <h1>Panel de Pago</h1>
+  <p>Hola, <%= usuario ? usuario.nombre : 'Invitado' %></p>
+
+  <h2>Resumen de tu compra</h2>
+  <% var carrito = typeof carrito !== 'undefined' ? carrito : []; %>
+
+  <% if (carrito.length > 0) { %>
+    <table border="1" cellpadding="8" cellspacing="0">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Cantidad</th>
+          <th>Precio Unitario</th>
+          <th>Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% carrito.forEach(item => { %>
+          <tr>
+            <td><%= item.nombre %></td>
+            <td><%= item.cantidad %></td>
+            <td>$<%= item.precio_unitario.toFixed(2) %></td>
+            <td>$<%= item.subtotal.toFixed(2) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+
+         <p>Subtotal: $<%= subtotal %></p>
+         <p><strong>Costo de Envío: $<%= costoEnvio %></strong></p>
+         <h3>Total a pagar (IVA incluido): $<%= totalFinal %></h3>
+
+  <% } else { %>
+    <p>Tu carrito está vacío.</p>
+  <% } %>
+
+  
+  <h2>Resumen de tu compra</h2>
+<!-- Mostrar tabla carrito -->
+
+<form id="formSeleccionPago" action="/pago/procesar-pago" method="POST">
+  <label>Selecciona método de pago:</label><br>
+
+  <input type="radio" name="metodoPago" value="tarjeta" required> Tarjeta de Crédito/Débito<br>
+  <input type="radio" name="metodoPago" value="transferencia" required> Transferencia Bancaria<br><br>
+
+  <button type="submit">Continuar</button>
+</form>
+
+</form>
+</body>
+</html>

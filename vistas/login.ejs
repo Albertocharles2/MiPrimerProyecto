@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iniciar Sesión - Berlande</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/estilos.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      line-height: 1.6;
+    }
+
+    .login-container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      padding: 40px;
+      width: 100%;
+      max-width: 450px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .logo-section {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .logo-section h1 {
+      color: #2d3748;
+      font-size: 2.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .logo-section p {
+      color: #718096;
+      font-size: 1.1rem;
+      font-weight: 400;
+    }
+
+    .form-group {
+      margin-bottom: 25px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #2d3748;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 16px 18px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      transition: all 0.3s ease;
+      background: #ffffff;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .form-group input:valid {
+      border-color: #48bb78;
+    }
+
+    .general-error {
+      background: rgba(229, 62, 62, 0.1);
+      border: 1px solid rgba(229, 62, 62, 0.2);
+      color: #e53e3e;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 18px;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 10px;
+      font-family: inherit;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+
+    .links-section {
+      text-align: center;
+      margin-top: 30px;
+      padding-top: 25px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .links-section p {
+      color: #718096;
+      margin-bottom: 15px;
+      font-size: 0.95rem;
+    }
+
+    .links-section a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s ease;
+      display: inline-block;
+      margin: 0 10px;
+    }
+
+    .links-section a:hover {
+      color: #764ba2;
+    }
+
+    .register-link {
+      background: rgba(102, 126, 234, 0.1);
+      padding: 8px 16px;
+      border-radius: 8px;
+      margin-top: 10px;
+      display: inline-block;
+    }
+
+    .forgot-password {
+      font-size: 0.9rem;
+      margin-top: 15px;
+    }
+
+    @media (max-width: 600px) {
+      .login-container {
+        padding: 30px 20px;
+        margin: 10px;
+      }
+
+      .logo-section h1 {
+        font-size: 2.2rem;
+      }
+
+      .logo-section p {
+        font-size: 1rem;
+      }
+    }
+
+    .welcome-badge {
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+      border: 1px solid rgba(102, 126, 234, 0.2);
+      color: #667eea;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 25px;
+      text-align: center;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 25px;
+      padding-top: 20px;
+      border-top: 1px solid #e2e8f0;
+      color: #a0aec0;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="logo-section">
+      <h1>Berstore</h1>
+      <p>Bienvenido de vuelta</p>
+    </div>
+
+    <div class="welcome-badge">
+      ✨ Accede a tu cuenta para continuar
+    </div>
+
+    <!-- Mostrar error general desde el servidor -->
+    <% if (typeof error !== 'undefined') { %>
+      <div class="general-error">
+        <strong>❌ <%= error %></strong>
+      </div>
+    <% } %>
+
+    <form action="/login" method="POST">
+      <div class="form-group">
+        <label for="correo">Correo Electrónico</label>
+        <input type="email" id="correo" name="correo" required placeholder="tu@email.com" />
+      </div>
+
+      <div class="form-group">
+        <label for="clave">Contraseña</label>
+        <input type="password" id="clave" name="clave" required placeholder="Tu contraseña" />
+      </div>
+
+      <button type="submit" class="submit-btn">Iniciar Sesión</button>
+    </form>
+
+    <div class="links-section">
+      <div class="forgot-password">
+        <a href="/recuperar">¿Olvidaste tu contraseña?</a>
+      </div>
+      
+      <p>¿No tienes una cuenta?</p>
+      <a href="/registrar-usuario" class="register-link">Crear Cuenta Nueva</a>
+    </div>
+
+    <div class="footer">
+      <p>© 2024 Berlande - Todos los derechos reservados</p>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title><%= producto ? 'Editar' : 'Agregar' %> Producto</title>
+    <style>
+        input, select, textarea {
+            display: block;
+            margin-bottom: 10px;
+            width: 300px;
+            padding: 5px;
+        }
+        label {
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+    <script>
+        function mostrarCampos() {
+            const tipo = document.querySelector('input[name="tipo_imagen"]:checked').value;
+            document.getElementById('campo_url').style.display = tipo === 'url' ? 'block' : 'none';
+            document.getElementById('campo_archivo').style.display = tipo === 'archivo' ? 'block' : 'none';
+        }
+    </script>
+</head>
+<body onload="mostrarCampos()">
+    <h1><%= producto ? 'Editar' : 'Agregar' %> Producto</h1>
+
+    <% if (producto) { %>
+        <p><strong>ID del Producto:</strong> <%= producto.id %></p>
+    <% } %>
+
+    <form method="POST" action="<%= producto ? '/editar/' + producto.id : '/agregar/' %>" enctype="multipart/form-data">
+        
+        <label>Nombre:</label>
+        <input type="text" name="nombre" value="<%= producto?.nombre || '' %>" required>
+
+        <label>Cantidad:</label>
+        <input type="number" name="cantidad" value="<%= producto?.cantidad || 1 %>" min="1" required>
+        
+        <label>Peso:</label>
+        <input type="number" name="peso" value="<%= producto?.peso || 0 %>" min="0" step="0.01" required>
+
+        <label>Descripción:</label>
+        <textarea name="descripcion" required><%= producto?.descripcion || '' %></textarea>
+
+        
+        <label> Precio Base:</label>
+        <textarea name="precio" required><%= producto?.precio || '' %></textarea>
+
+        <label>Precio Venta:</label>
+        <input type="number" name="precioVenta" value="<%= producto?.precioVenta || 0 %>" min="0" required>
+
+        <label>Precio Oferta:</label>
+        <input type="number" name="precio_oferta" value="<%= producto?.precio_oferta || 0 %>" min="0">
+
+        <label>Stock:</label>
+        <input type="number" name="stock" value="<%= producto?.stock || 0 %>" min="0" required>
+
+        <label>ID Proveedor:</label>
+        <input type="number" name="id_Proveedor" value="<%= producto?.id_Proveedor || '' %>" required>
+
+        <label>ID Categoría:</label>
+        <input type="number" name="id_Categoria" value="<%= producto?.id_Categoria || '' %>" required>
+
+           <label>ID Medida:</label>
+        <input type="number" name="id_Medida" value="<%= producto?.id_Medida || '' %>" required>
+
+        <label>ID Marca:</label>
+        <input type="number" name="id_Marca" value="<%= producto?.id_Marca || '' %>" required>
+
+        <label>Imagen del producto:</label>
+        <% const imagenEsUrl = producto?.tipo_imagen === 'url'; %>
+        <label>
+            <input type="radio" name="tipo_imagen" value="url"
+                   <%= imagenEsUrl ? 'checked' : '' %>
+                   onchange="mostrarCampos()"> URL
+        </label>
+        <label>
+            <input type="radio" name="tipo_imagen" value="archivo"
+                   <%= imagenEsUrl ? '' : 'checked' %>
+                   onchange="mostrarCampos()"> Subir archivo
+        </label>
+
+        <div id="campo_url" style="display:none;">
+            <input type="text" name="imagen_url" placeholder="https://..." value="<%= imagenEsUrl ? producto?.imagen_url : '' %>">
+        </div>
+
+        <div id="campo_archivo" style="display:none;">
+            <input type="file" name="archivo_imagen">
+            <% if (producto && producto.imagen_url && !imagenEsUrl) { %>
+                <p>Imagen actual:</p>
+                <img src="<%= producto.imagen_url %>" width="100">
+            <% } %>
+        </div>
+
+        <button type="submit">Guardar</button>
+    </form>
+</body>
+</html>

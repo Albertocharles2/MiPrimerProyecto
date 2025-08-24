@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario agregar Editar</title>
+</head>
+<body>
+
+    <h2><%= modo === 'editar' ? 'Editar Medida' : 'Agregar Medida' %></h2>
+
+<form action="<%= modo === 'editar' ? '/medidas/editar/' + medida.id : '/medidas/agregar' %>" method="POST">
+  Nombre: <input type="text" name="nombre" value="<%= medida?.nombre || '' %>" required><br>
+  Abreviatura: <input type="text" name="abreviatura" value="<%= medida?.abreviatura || '' %>" required><br>
+  <button type="submit"><%= modo === 'editar' ? 'Actualizar' : 'Guardar' %></button>
+</form>
+
+<a href="/medidas">Volver</a>
+
+    
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verificar Correo</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .formulario {
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    input[type="email"] {
+      width: 100%;
+      padding: 10px;
+      margin: 15px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      background: #1976d2;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #125ea7;
+    }
+
+    .mensaje {
+      color: red;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="formulario">
+  <h2>Verifica tu Correo</h2>
+  <p>Ingresa tu correo electrónico para continuar con la compra.</p>
+
+  <% if (mensaje) { %>
+    <div class="mensaje"><%= mensaje %></div>
+  <% } %>
+
+  <form method="POST" action="/pago/verificar-correo">
+    <input type="email" name="correo" placeholder="Correo electrónico" required value="<%= typeof correoIngresado !== 'undefined' ? correoIngresado : '' %>">
+
+
+    <button type="submit">Verificar</button>
+  </form>
+   <p>¿No tienes cuenta? <a href="/registrar-usuario">Crear una cuenta</a></p>
+
+</div>
+
+</body>
+</html>
