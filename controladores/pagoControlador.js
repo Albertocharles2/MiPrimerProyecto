@@ -5,6 +5,15 @@ const path = require('path');
 require('dotenv').config();
 
 
+// Configurar el transporte con Gmail (requiere contraseña de aplicación)
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: process.env.EMAIL_USER, // tu correo
+    pass: process.env.EMAIL_PASS  // contraseña de aplicación
+  }
+});
+
 // mostrar pagina gracia
 
 exports.mostrarPaginaGracia = async (req, res) => {
@@ -87,15 +96,15 @@ exports.verificarAntesDePagar = async (req, res) => {
   }
 
   // Verificar si el usuario tiene domicilio registrado
-  const sqlDomicilio = `SELECT * FROM Pedidos WHERE id_Usuario = ? ORDER BY id DESC LIMIT 1`;
-  const [pedidos] = await pool.query(sqlDomicilio, [usuario.id]);
+  const sqlDomicilio = `SELECT * FROM Direcciones WHERE id_Usuario = ? ORDER BY id DESC LIMIT 1`;
+  const [direcciones] = await pool.query(sqlDomicilio, [usuario.id]);
 
-  if (!pedidos || pedidos.length === 0) {
+  if (!direcciones || direcciones.length === 0) {
     // No tiene domicilio → redirigir a registro de pedido
-    return res.redirect('/pedido');
+    return res.redirect('/direccion');
   }
 
-  const pedido = pedidos[0]; // Tomamos el último pedido registrado
+  const domicilio = direcciones[0]; // Tomamos el último pedido registrado
 
   const carritoId = req.session.carritoId;
   if (!carritoId) {
@@ -105,7 +114,8 @@ exports.verificarAntesDePagar = async (req, res) => {
       subtotal: 0,
       totalFinal: 0,
       costoEnvio: 0,
-      pedido
+      direcciones,
+      domicilio
     });
   }
 
@@ -131,7 +141,8 @@ exports.verificarAntesDePagar = async (req, res) => {
   res.render('panel-pago', {
     carrito: items,
     usuario,
-    pedido,
+    domicilio,
+    direcciones,
     subtotal: subtotal.toFixed(2),
     totalFinal: totalFinal.toFixed(2),
     costoEnvio: 0
@@ -176,7 +187,7 @@ exports.procesarCorreo = async (req, res) => {
 
 
 
-
+// Para procesar el pago (simulación)
 // Para procesar el pago (simulación)
 exports.procesarPago = async (req, res) => {
   try {
@@ -188,7 +199,19 @@ exports.procesarPago = async (req, res) => {
     if (!usuario || !usuario.id) return res.status(400).send('Usuario no autenticado.');
     if (!carritoId) return res.status(400).send('Carrito vacío.');
 
-    // 1️⃣ Obtener productos del carrito, incluyendo id_producto_variedades
+    // ✅ Obtener la primera dirección registrada del usuario
+    const [direcciones] = await pool.query(
+      'SELECT id FROM Direcciones WHERE id_Usuario = ? LIMIT 1',
+      [usuario.id]
+    );
+
+    if (direcciones.length === 0) {
+      return res.status(400).send('Debes registrar una dirección de envío antes de pagar.');
+    }
+
+    const id_Direccion = direcciones[0].id; // ← CORRECCIÓN: usar "id", no "id_Direccion"
+
+    // 1️⃣ Obtener productos del carrito
     const sqlCarrito = `
       SELECT ci.id_Producto, ci.id_producto_variedades, p.nombre, ci.cantidad, ci.precio_unitario,
              (ci.cantidad * ci.precio_unitario) AS subtotal
@@ -201,12 +224,14 @@ exports.procesarPago = async (req, res) => {
 
     // 2️⃣ Calcular totales
     const total = items.reduce((acc, item) => acc + Number(item.subtotal), 0);
-    const subtotal = total / 1.19; // base sin IVA
+    const subtotal = total / 1.19;
     const ivaIncluido = total - subtotal;
 
     // 3️⃣ Registrar venta
-    const sqlVenta = 'INSERT INTO Ventas (id_Usuario, total) VALUES (?, ?)';
-    const [resultVenta] = await pool.query(sqlVenta, [usuario.id, total]);
+    const [resultVenta] = await pool.query(
+      'INSERT INTO Ventas (id_Usuario, total) VALUES (?, ?)',
+      [usuario.id, total]
+    );
     const idVenta = resultVenta.insertId;
 
     // 4️⃣ Registrar detalle de venta
@@ -217,21 +242,16 @@ exports.procesarPago = async (req, res) => {
       item.precio_unitario,
       item.id_producto_variedades || null
     ]);
-    const sqlDetalle = `
+    await pool.query(`
       INSERT INTO DetalleVentas (id_Venta, id_Producto, cantidad, precioUnitario, id_producto_variedades)
       VALUES ?
-    `;
-    await pool.query(sqlDetalle, [detalles]);
+    `, [detalles]);
 
-    // 5️⃣ Actualizar stock de productos y variedades
+    // 5️⃣ Actualizar stock
     for (const item of items) {
       await pool.query('UPDATE productos SET stock = stock - ? WHERE id = ?', [item.cantidad, item.id_Producto]);
-
       if (item.id_producto_variedades) {
-        await pool.query(
-          'UPDATE producto_variedades SET stock = stock - ? WHERE id = ?',
-          [item.cantidad, item.id_producto_variedades]
-        );
+        await pool.query('UPDATE producto_variedades SET stock = stock - ? WHERE id = ?', [item.cantidad, item.id_producto_variedades]);
       }
     }
 
@@ -240,33 +260,42 @@ exports.procesarPago = async (req, res) => {
     req.session.carritoId = null;
 
     // 7️⃣ Registrar factura
-    const sqlFactura = `
+    const [resultFactura] = await pool.query(`
       INSERT INTO Factura (id_Usuario, total, total_neto, total_iva, estado, metodo_pago, id_Venta)
       VALUES (?, ?, ?, ?, ?, ?, ?)
-    `;
-    const [resultFactura] = await pool.query(sqlFactura, [
-      usuario.id,
-      total,
-      subtotal,
-      ivaIncluido,
-      'pagada',
-      metodoPago,
-      idVenta
-    ]);
+    `, [usuario.id, total, subtotal, ivaIncluido, 'pagada', metodoPago, idVenta]);
     const idFactura = resultFactura.insertId;
 
-    // 8️⃣ Registrar pago ligado a factura
-    const sqlPago = `
+    // 8️⃣ Registrar pago
+    await pool.query(`
       INSERT INTO Pago (factura_id, monto, metodo_pago, referencia_pago)
       VALUES (?, ?, ?, ?)
-    `;
-    await pool.query(sqlPago, [idFactura, total, metodoPago, referenciaPago || null]);
+    `, [idFactura, total, metodoPago, referenciaPago || null]);
 
-    // 9️⃣ Redireccionar a página de gracias
-    res.redirect(`/gracia?idFactura=${idFactura}`);
+    // 9️⃣ Registrar pedido usando la dirección automática
+    const [resultPedido] = await pool.query(`
+      INSERT INTO Pedidos (id_Usuario, id_Direccion, total, estado)
+      VALUES (?, ?, ?, 'pagado')
+    `, [usuario.id, id_Direccion, total]);
+    const idPedido = resultPedido.insertId;
+
+    // 🔟 Registrar detalle del pedido
+    const detallesPedido = items.map(item => [
+      idPedido,
+      item.id_Producto,
+      item.cantidad,
+      item.subtotal
+    ]);
+    await pool.query(`
+      INSERT INTO Detalle_pedido (id_Pedido, id_Producto, cantidad, subtotal)
+      VALUES ?
+    `, [detallesPedido]);
+
+    // 11️⃣ Redirigir a página de gracias
+    res.redirect(`/gracia?idFactura=${idFactura}&idPedido=${idPedido}`);
 
   } catch (err) {
-    console.error('❌ Error procesando pago:', err); 
+    console.error('❌ Error procesando pago con pedido:', err); 
     res.status(500).send('Error interno al procesar el pago.');
   }
 };
@@ -301,8 +330,8 @@ exports.mostrarFactura = async (req, res) => {
          p.id AS productoId,
          p.nombre,
          n. nombre As marca,
-         pv.color,
-         pv.talla,
+         c.nombre AS color,
+         t.nombre AS talla,
          pv.imagen_url AS imagen,
          dv.cantidad,
          dv.precioUnitario,
@@ -311,6 +340,8 @@ exports.mostrarFactura = async (req, res) => {
        LEFT JOIN Producto_Variedades pv ON dv.id_producto_variedades = pv.id
        LEFT JOIN productos p ON (pv.id_Producto = p.id OR dv.id_Producto = p.id)
        LEFT JOIN marcas n ON p.id_marca = n.id
+       LEFT JOIN Colores c ON pv.id_Color = c.id
+       LEFT JOIN Tallas t ON pv.id_Talla = t.id
        WHERE dv.id_Venta = ?`,
       [factura.id_Venta]
     );
@@ -378,13 +409,19 @@ exports.enviarFactura = async (req, res) => {
     const usuario = usuarioResult[0];
 
     const [detalles] = await pool.query(`
-      SELECT p.nombre, dv.cantidad, dv.precioUnitario, (dv.cantidad * dv.precioUnitario) AS subtotal
+      SELECT 
+        p.nombre,
+        pv.color,
+        pv.talla,
+        dv.cantidad,
+        dv.precioUnitario,
+        (dv.cantidad * dv.precioUnitario) AS subtotal
       FROM DetalleVentas dv
-      JOIN Producto_Variedades pv ON dv.id_producto_Variedad = pv.id
-      JOIN productos p ON dv.id_Producto = p.id
+      LEFT JOIN Producto_Variedades pv ON dv.id_producto_variedades = pv.id
+      LEFT JOIN productos p ON (pv.id_Producto = p.id OR dv.id_Producto = p.id)
       WHERE dv.id_Venta = ?
     `, [factura.id_Venta]);
-
+    
     // Totales
     const subtotal = detalles.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
     const iva = parseFloat(factura.total_iva) || 0;

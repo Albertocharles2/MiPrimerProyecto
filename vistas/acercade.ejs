@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acerca de</title>
+  <link rel="stylesheet" href="/assets/css/estilos.css">
+</head>
+<body>
+  <header>
+    <nav>
+      <ul>
+        <li><a href="/">Inicio</a></li>
+        <li><a href="/tiendas">Productos</a></li>
+        <li><a href="/acercade" class="active">Acerca de</a></li>
+
+        <% if(usuario){ %>
+          <li><a href="/usuario/panel">Panel Usuario</a></li>
+          <li><a href="/logout">Cerrar sesión</a></li>
+        <% } else { %>
+          <li><a href="/login">Login</a></li>
+        <% } %>
+      </ul>
+    </nav>
+  </header>
+
+  <main style="padding:20px; max-width:800px; margin:auto;">
+    <h1>Acerca de Nuestra Tienda</h1>
+
+    <% if(usuario){ %>
+      <p>Bienvenido, <strong><%= usuario.nombre %></strong></p>
+    <% } %>
+
+    <section>
+      <h2>Quiénes Somos</h2>
+      <p>Somos una tienda dedicada a ofrecer productos de calidad al mejor precio...</p>
+    </section>
+
+    <section>
+      <h2>Misión</h2>
+      <p>Entregar productos confiables con un servicio de excelencia.</p>
+
+      <h2>Visión</h2>
+      <p>Ser líderes en el mercado ofreciendo innovación y confianza.</p>
+    </section>
+  </main>
+
+  <footer style="text-align:center; padding:10px; border-top:1px solid #ccc;">
+    <p>&copy; <%= new Date().getFullYear() %> Berstore. Todos los derechos reservados.</p>
+  </footer>
+</body>
+</html>

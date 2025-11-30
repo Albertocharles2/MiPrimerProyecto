@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+   <!--ENCABEZADO-->
+  <header>
+    <h1>Editar Domicilio</h1>
+  </header>
+  
+  <form action="/usuario/editar-direccion" method="POST">
+    <label>Calle:</label>
+    <input type="text" name="calle" value="<%= direccion.calle %>" required></br>
+  
+    <label>Ciudad:</label>
+    <input type="text" name="ciudad" value="<%= direccion.ciudad %>" required></br>
+  
+    <label>Región:</label>
+    <input type="text" name="region" value="<%= direccion.region %>" required></br>
+  
+    <label>Código Postal:</label>
+    <input type="text" name="codigo_postal" value="<%= direccion.codigo_postal %>"></br>
+  
+    <label>País:</label>
+    <input type="text" name="pais" value="<%= direccion.pais %>" required></br>
+  
+    <label>Teléfono:</label>
+    <input type="text" name="telefono" value="<%= direccion.telefono %>" required></br>
+  
+    <button type="submit">Actualizar Dirección</button>
+  </form>
+  
+  
+</body>
+</html>

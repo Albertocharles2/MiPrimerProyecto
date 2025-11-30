@@ -19,25 +19,31 @@ router.post('/registrar-usuario', validarRutMiddleware, validarPasswordMiddlewar
 
 
 
-//pedido
-//rutas para  formulario de registro de pedido
-router.get('/pedido', soloCliente, pedidoControlador.mostrarFormularioRegistrarPedido);
-//rutas para guardar perdido
-router.post('/registrar', pedidoControlador.guardarPedido);
 
 
+// registrar direccion
+router.get('/direccion', pedidoControlador.FormularioRegistrarDireccion);
+ router.post('/enviar-direccion', pedidoControlador.GuardarDireccion);
+
+// editar direccion
+router.get('/usuario/editar-direccion', soloCliente, pedidoControlador.mostrarEditarDireccion);
+router.post('/usuario/editar-direccion', soloCliente, pedidoControlador.actualizarDireccion);
+
+// mostrar pedidos activos
 
 
-// Mostrar formulario de edición de domicilio
-router.get('/usuario/pedido', soloCliente, pedidoControlador.mostrarFormularioModificarDomicilio);
-
-// Actualizar domicilio
-router.post('/usuario/modificar/:id', soloCliente, pedidoControlador.actualizarDomicilio);
-
-
-
+router.get('/usuario/pedidos-activos', soloCliente, pedidoControlador.verPedidosUsuarioActivos);
 
 //mostrar perfil de usuario
 router.get('/perfil', soloCliente, usuarioControlador.mostrarPerfil);
 
 module.exports = router;
+
+// Ruta pública "Acerca de" accesible para todos
+router.get('/acerca-de', (req, res) => {
+    // Si hay usuario logueado, se envía su info; si no, null
+    const usuario = req.session.usuario || null;
+  
+    res.render('acercade', { usuario });
+  });
+  

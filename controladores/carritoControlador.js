@@ -4,28 +4,29 @@ const path = require('path');
 
 
 
-// agregar al carrito
 
-
+// Agregar al carrito
 exports.agregarAlCarrito = async (req, res) => {
   try {
     const carritoId = req.carritoId;
     const productoId = parseInt(req.params.id);
-    let { id_Producto_Variedades, cantidad = 1 } = req.body || {};
 
-    // Convertir valores a número o null
-    id_Producto_Variedades = id_Producto_Variedades ? parseInt(id_Producto_Variedades) : null;
-    cantidad = parseInt(cantidad);
+    const { id_Producto_Variedades, cantidad: cantidadBody } = req.body || {};
+    let cantidad = parseInt(cantidadBody) || 1;
+    const idVariedad = id_Producto_Variedades ? parseInt(id_Producto_Variedades) : null;
 
     // Buscar producto
     const [resultados] = await pool.query('SELECT * FROM productos WHERE id = ?', [productoId]);
     if (resultados.length === 0) return res.status(404).send('Producto no encontrado');
     const producto = resultados[0];
-    const precio = producto.precio_oferta > 0 ? producto.precio_oferta : producto.precioVenta;
 
     // Cargar variedades del producto
     const [variedades] = await pool.query(
-      'SELECT * FROM producto_variedades WHERE id_Producto = ?',
+      `SELECT pv.id, c.nombre AS color, c.codigo_hex AS colorHex, t.nombre AS talla, pv.stock, pv.precio, pv.imagen_url
+       FROM producto_variedades pv
+       JOIN Colores c ON pv.id_Color = c.id
+       JOIN Tallas t ON pv.id_Talla = t.id
+       WHERE pv.id_Producto = ?`,
       [productoId]
     );
 
@@ -33,45 +34,70 @@ exports.agregarAlCarrito = async (req, res) => {
     const colores = [...new Set(variedades.map(v => v.color))];
     const tallas = [...new Set(variedades.map(v => v.talla))];
 
-    // Cargar características
+    // Obtener características del producto
     const [caracteristicas] = await pool.query(
-      'SELECT * FROM producto_caracteristicas WHERE id_Producto = ?',
+      'SELECT nombre_caracteristica, valor_caracteristica FROM Producto_Caracteristicas WHERE id_Producto = ?',
       [productoId]
     );
 
-    // Verificar stock general del producto
-    if (producto.stock <= 0) {
-      return res.render('productodetalle', { 
-        producto, 
-        error: 'Producto sin stock', 
-        totalCarrito: req.session.totalCarrito || 0, 
-        variedades,
-        colores,
-        tallas,
-        caracteristicas
-      });
-    }
+    // Determinar el precio a usar
+    let precio;
+    if (idVariedad) {
+      const variedadSeleccionada = variedades.find(v => v.id === idVariedad);
+      if (!variedadSeleccionada) {
+        return res.render('productodetalle', {
+          producto,
+          error: 'Variedad no encontrada',
+          totalCarrito: req.session.totalCarrito || 0,
+          variedades,
+          colores,
+          caracteristicas,
+          tallas
+        });
+      }
+      precio = variedadSeleccionada.precio;
 
-    // Si hay variedades y no se seleccionó ninguna
-    if (variedades.length > 0 && !id_Producto_Variedades) {
-      return res.render('productodetalle', {
-        producto,
-        error: 'Debes seleccionar una variedad antes de agregar al carrito',
-        totalCarrito: req.session.totalCarrito || 0,
-        variedades,
-        colores,
-        tallas,
-        caracteristicas
-      });
+      // Verificar stock de la variedad
+      if (variedadSeleccionada.stock <= 0) {
+        return res.render('productodetalle', {
+          producto,
+          error: 'Variedad sin stock',
+          totalCarrito: req.session.totalCarrito || 0,
+          variedades,
+          colores,
+          caracteristicas,
+          tallas
+        });
+      }
+    } else {
+      precio = producto.precio_oferta > 0 ? producto.precio_oferta : producto.precioVenta;
+
+      // Verificar stock general
+      if (producto.stock <= 0) {
+        return res.render('productodetalle', {
+          producto,
+          error: 'Producto sin stock',
+          totalCarrito: req.session.totalCarrito || 0,
+          variedades,
+          colores,
+          caracteristicas,
+          tallas
+        });
+      }
+
+      // Si el producto tiene variedades pero no se seleccionó ninguna, redirigir al detalle
+      if (variedades.length > 0) {
+        return res.redirect(`/producto/${productoId}`);
+      }
     }
 
     // Revisar si ya existe en carrito
     let query = 'SELECT id, cantidad FROM carrito_item WHERE id_Carrito = ? AND id_Producto = ?';
     let params = [carritoId, productoId];
 
-    if (id_Producto_Variedades !== null) {
+    if (idVariedad !== null) {
       query += ' AND id_Producto_Variedades = ?';
-      params.push(id_Producto_Variedades);
+      params.push(idVariedad);
     } else {
       query += ' AND id_Producto_Variedades IS NULL';
     }
@@ -79,14 +105,12 @@ exports.agregarAlCarrito = async (req, res) => {
     const [items] = await pool.query(query, params);
 
     if (items.length > 0) {
-      // Actualizar cantidad
       const nuevaCantidad = items[0].cantidad + cantidad;
-      await pool.query('UPDATE carrito_item SET cantidad = ? WHERE id = ?', [nuevaCantidad, items[0].id]);
+      await pool.query('UPDATE carrito_item SET cantidad = ?, precio_unitario = ? WHERE id = ?', [nuevaCantidad, precio, items[0].id]);
     } else {
-      // Insertar nuevo ítem
       await pool.query(
         'INSERT INTO carrito_item (id_Carrito, id_Producto, id_Producto_Variedades, cantidad, precio_unitario) VALUES (?, ?, ?, ?, ?)',
-        [carritoId, productoId, id_Producto_Variedades, cantidad, precio]
+        [carritoId, productoId, idVariedad, cantidad, precio]
       );
     }
 
@@ -94,7 +118,12 @@ exports.agregarAlCarrito = async (req, res) => {
     const [totalItems] = await pool.query('SELECT SUM(cantidad) as total FROM carrito_item WHERE id_Carrito = ?', [carritoId]);
     req.session.totalCarrito = totalItems[0].total || 0;
 
-    res.redirect(req.get('referer') || '/');
+    // Redirigir al carrito o al detalle según el caso
+    if (idVariedad || variedades.length === 0) {
+      res.redirect(req.get('referer') || '/'); // Si ya se agregó, mostrar carrito
+    } else {
+      res.redirect(req.get('referer') || '/'); // Mostrar detalle si falta seleccionar variedad
+    }
 
   } catch (error) {
     console.error('Error al agregar al carrito:', error);
@@ -110,15 +139,15 @@ exports.agregarAlCarrito = async (req, res) => {
 // Ver carrito
 exports.verCarrito = async (req, res) => {
   try {
-    const carritoId = req.carritoId; // Asignado por tu middleware
-
+    const carritoId = req.carritoId;
     if (!carritoId) {
       return res.render('carrito', {
         carrito: [],
         subtotal: 0,
         pesoTotalCarrito: 0,
         totalFinal: 0,
-        usuario: req.session.usuario || null
+        usuario: req.session.usuario || null,
+        error: "Tu carrito está vacío"
       });
     }
 
@@ -130,20 +159,33 @@ exports.verCarrito = async (req, res) => {
         ci.cantidad, 
         ci.precio_unitario, 
         p.peso,
-        pv.color, 
-        pv.talla, 
+        c.nombre AS color,
+        t.nombre AS talla,
         m.nombre AS marca
       FROM carrito_item ci
       JOIN productos p ON ci.id_Producto = p.id
       LEFT JOIN producto_variedades pv ON ci.id_Producto_Variedades = pv.id
+      LEFT JOIN Colores c ON pv.id_Color = c.id
+      LEFT JOIN Tallas t ON pv.id_Talla = t.id
       LEFT JOIN Marcas m ON p.id_Marca = m.id
       WHERE ci.id_Carrito = ?
     `;
 
     const [items] = await pool.query(sql, [carritoId]);
 
-    let pesoTotal = 0;
+    // ⚠️ Carrito vacío
+    if (items.length === 0) {
+      return res.render('carrito', {
+        carrito: [],
+        subtotal: 0,
+        pesoTotalCarrito: 0,
+        totalFinal: 0,
+        usuario: req.session.usuario || null,
+        error: "Tu carrito está vacío"
+      });
+    }
 
+    let pesoTotal = 0;
     const carrito = items.map(item => {
       const subtotal = parseFloat(item.precio_unitario) * item.cantidad;
       const subtotalPeso = parseFloat(item.peso) * item.cantidad;
@@ -170,8 +212,9 @@ exports.verCarrito = async (req, res) => {
       carrito,
       subtotal: parseFloat(subtotal),
       pesoTotalCarrito: pesoTotal.toFixed(2),
-      totalFinal: parseFloat(subtotal), // Total final = subtotal
-      usuario: req.session.usuario || null
+      totalFinal: parseFloat(subtotal),
+      usuario: req.session.usuario || null,
+      error: null
     });
 
   } catch (err) {
@@ -179,10 +222,6 @@ exports.verCarrito = async (req, res) => {
     res.status(500).send('Error interno al mostrar el carrito');
   }
 };
-
-
-
-
 
 
 

@@ -3,58 +3,156 @@
 <head>
   <meta charset="UTF-8" />
   <title>Panel de Pago</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f9f9f9;
+      color: #333;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      width: 90%;
+      max-width: 900px;
+      margin: 30px auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    h1, h2 {
+      text-align: center;
+      color: #444;
+    }
+    .user {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    thead {
+      background: #4CAF50;
+      color: white;
+    }
+    th, td {
+      padding: 12px;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+    }
+    tr:hover {
+      background: #f1f1f1;
+    }
+    .totales {
+      text-align: right;
+      margin-top: 20px;
+    }
+    .totales p {
+      margin: 5px 0;
+      font-size: 16px;
+    }
+    .totales h3 {
+      margin-top: 10px;
+      color: #2c3e50;
+    }
+    form {
+      margin-top: 30px;
+      text-align: center;
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .metodo {
+      display: flex;
+      justify-content: center;
+      gap: 25px;
+      margin-bottom: 20px;
+    }
+    .metodo label {
+      font-weight: normal;
+      cursor: pointer;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      padding: 12px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #45a049;
+    }
+  </style>
 </head>
 <body>
 
-  <h1>Panel de Pago</h1>
-  <p>Hola, <%= usuario ? usuario.nombre : 'Invitado' %></p>
+  <div class="container">
+    <h1>Panel de Pago</h1>
+    <p class="user">Hola, <%= usuario ? usuario.nombre : 'Invitado' %></p>
 
-  <h2>Resumen de tu compra</h2>
-  <% var carrito = typeof carrito !== 'undefined' ? carrito : []; %>
+    <h2>Resumen de tu compra</h2>
 
-  <% if (carrito.length > 0) { %>
-    <table border="1" cellpadding="8" cellspacing="0">
-      <thead>
-        <tr>
-          <th>Producto</th>
-          <th>Cantidad</th>
-          <th>Precio Unitario</th>
-          <th>Subtotal</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% carrito.forEach(item => { %>
+    <% var carrito = typeof carrito !== 'undefined' ? carrito : []; %>
+
+    <% if (carrito.length > 0) { %>
+      <table>
+        <thead>
           <tr>
-            <td><%= item.nombre %></td>
-            <td><%= item.cantidad %></td>
-            <td>$<%= item.precio_unitario.toFixed(2) %></td>
-            <td>$<%= item.subtotal.toFixed(2) %></td>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Precio Unitario</th>
+            <th>Subtotal</th>
           </tr>
-        <% }) %>
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          <% carrito.forEach(item => { %>
+            <tr>
+              <td><%= item.nombre %></td>
+              <td><%= item.cantidad %></td>
+              <td>$<%= item.precio_unitario.toFixed(2) %></td>
+              <td>$<%= item.subtotal.toFixed(2) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
 
-         <p>Subtotal: $<%= subtotal %></p>
-         <p><strong>Costo de Envío: $<%= costoEnvio %></strong></p>
-         <h3>Total a pagar (IVA incluido): $<%= totalFinal %></h3>
+      <div class="totales">
+        <p>Subtotal: $<%= subtotal %></p>
+        <p><strong>Costo de Envío: $<%= costoEnvio %></strong></p>
+        <h3>Total a pagar (IVA incluido): $<%= totalFinal %></h3>
+      </div>
+    <% } else { %>
+      <p style="text-align:center; font-size: 18px;">Tu carrito está vacío.</p>
+    <% } %>
 
-  <% } else { %>
-    <p>Tu carrito está vacío.</p>
-  <% } %>
+    <form id="formSeleccionPago" action="/pago/procesar-pago" method="POST">
+      <!-- Selección de dirección -->
+    
+    
+      <!-- Método de pago -->
+      <label>Selecciona método de pago:</label>
+      <div class="metodo">
+        <label>
+          <input type="radio" name="metodoPago" value="tarjeta" required> 💳 Tarjeta de Crédito/Débito
+        </label>
+        <label>
+          <input type="radio" name="metodoPago" value="transferencia" required> 💵 Transferencia Bancaria
+        </label>
+      </div>
+    
+      <button type="submit">Continuar</button>
+    </form>
+    
+  </div> 
 
-  
-  <h2>Resumen de tu compra</h2>
-<!-- Mostrar tabla carrito -->
-
-<form id="formSeleccionPago" action="/pago/procesar-pago" method="POST">
-  <label>Selecciona método de pago:</label><br>
-
-  <input type="radio" name="metodoPago" value="tarjeta" required> Tarjeta de Crédito/Débito<br>
-  <input type="radio" name="metodoPago" value="transferencia" required> Transferencia Bancaria<br><br>
-
-  <button type="submit">Continuar</button>
-</form>
-
-</form>
 </body>
 </html>

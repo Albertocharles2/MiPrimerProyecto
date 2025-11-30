@@ -84,8 +84,8 @@ body.body-principal {
   position: absolute;
   top: 120%;
   right: 0;
-  background: white;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  background: rgb(139, 38, 38);
+  box-shadow: 0 4px 20px rgba(0.1,0,0,0.1);
   border-radius: 12px;
   min-width: 200px;
   overflow: hidden;

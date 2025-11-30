@@ -54,8 +54,8 @@
 
       <h3>Categorías</h3>
       <ul>
-         <a href="/contacto">Contáctanos</a>
-      
+         <li><a href="/contacto">Contáctanos</a></li>
+        <li><a href="/acerca-de">Acerca de</a></li>
         <% categorias.forEach(cat => { %>
           <li><a href="/categoria/<%= cat.nombre %>"><%= cat.nombre %></a></li>
         <% }) %>
@@ -85,7 +85,7 @@
             <h3 class="producto-Marca"><%= p.marcaNombre || 'Sin marca' %></h3>
               
             <p class="producto-descripcion"><%= p.descripcion %></p>
-            <p>  <%= p.medidaNombre || "Sin medida" %>
+            <p> <%= %> <%= p.medidaAbreviatura %></p>
             <!-- Precios -->
                <div class="precio-container">
   <% if (p.precio_oferta) { %>

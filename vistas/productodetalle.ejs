@@ -4,212 +4,47 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= producto.nombre %> - Detalle</title>
- 
   <style>
     /* Reset básico */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  color: #333;
-}
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color:#333; }
+    body { background:#f9f9f9; padding:20px; }
 
-/* Contenedor general */
-body {
-  background-color: #f9f9f9;
-  padding: 20px;
-}
+    /* Barra superior */
+    .barra-superior { background:#004aad; color:white; padding:15px 20px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:10; }
+    .logo { display:flex; align-items:center; gap:10px; }
+    .logo img { height:40px; }
+    .carrito-container { position:relative; cursor:pointer; }
+    .icono-carrito { width:30px; height:30px; }
+    .contador-carrito { position:absolute; top:-8px; right:-10px; background:#e63946; color:white; font-size:14px; padding:2px 7px; border-radius:50%; font-weight:bold; }
 
-/* Barra superior */
-.barra-superior {
-  background-color: #004aad;
-  color: white;
-  padding: 15px 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-.contenedor-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-}
+    /* Contenido principal */
+    .detalle-producto { background:white; max-width:500px; margin:30px auto; padding:30px; border-radius:8px; box-shadow:0 0 15px rgba(0,0,0,0.1); }
+    .detalle-producto img { display:block; max-width:300px; width:100%; margin-bottom:20px; border-radius:8px; object-fit:cover; }
+    .detalle-producto h1 { margin-bottom:20px; color:#004aad; text-align:center; }
+    .detalle-producto p { margin-bottom:15px; font-size:16px; }
+    .detalle-producto strong { color:#222; }
 
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
+    /* Formulario */
+    form label { display:block; margin:10px 0 5px; font-weight:600; color:#555; }
+    form select, form input[type="number"] { width:100%; max-width:200px; padding:8px 10px; border:1.5px solid #ccc; border-radius:5px; font-size:16px; margin-bottom:15px; }
+    form button { margin-top:20px; background:#004aad; color:white; border:none; padding:12px 30px; border-radius:6px; font-size:18px; cursor:pointer; transition:0.3s; }
+    form button:hover { background:#002f6c; }
 
-.logo img {
-  height: 40px;
-}
+    /* Colores */
+    .colores-container { margin-bottom:15px; display:flex; gap:8px; flex-wrap:wrap; }
+    .color-swatch { width:30px; height:30px; border-radius:50%; border:1px solid #ccc; cursor:pointer; }
+    .color-swatch.selected { border:2px solid #004aad; }
 
-.carrito-container {
-  position: relative;
-  cursor: pointer;
-}
-
-.icono-carrito {
-  width: 30px;
-  height: 30px;
-}
-.barra-superior {
-  position: relative;
-}
-
-.contador-carrito {
-  position: absolute;
-  top: -8px;
-  right: -10px;
-  background-color: #e63946;
-  color: white;
-  font-size: 14px;
-  padding: 2px 7px;
-  border-radius: 50%;
-  font-weight: bold;
-}
-
-/* Contenido principal */
-.detalle-producto {
-  background-color: white;
-  max-width: 400px;
-  margin: 30px auto;
-  padding: 30px;
-  border-radius: 8px;
-  box-shadow: 0 0 15px rgba(0,0,0,0.1);
-}
-
-.detalle-producto h1 {
-  margin-bottom: 20px;
-  color: #004aad;
-}
-
-.detalle-producto img {
-  display: block;
-  max-width: 300px;
-  width: 100%;
-  margin-bottom: 20px;
-  border-radius: 8px;
-  object-fit: cover;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-}
-
-.detalle-producto p {
-  margin-bottom: 15px;
-  font-size: 16px;
-}
-
-.detalle-producto strong {
-  color: #222;
-}
-
-/* Formulario */
-form label {
-  display: block;
-  margin: 10px 0 5px;
-  font-weight: 600;
-  color: #555;
-}
-
-form select,
-form input[type="number"] {
-  width: 100%;
-  max-width: 200px;
-  padding: 8px 10px;
-  border: 1.5px solid #ccc;
-  border-radius: 5px;
-  font-size: 16px;
-  transition: border-color 0.3s ease;
-}
-
-form select:focus,
-form input[type="number"]:focus {
-  outline: none;
-  border-color: #004aad;
-}
-
-form button {
-  margin-top: 25px;
-  background-color: #004aad;
-  color: white;
-  border: none;
-  padding: 12px 30px;
-  border-radius: 6px;
-  font-size: 18px;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-  display: inline-block;
-}
-
-form button:hover {
-  background-color: #002f6c;
-}
-
-/* Características */
-.detalle-producto h3 {
-  margin-top: 30px;
-  margin-bottom: 15px;
-  color: #004aad;
-}
-
-.detalle-producto ul {
-  list-style-type: disc;
-  padding-left: 20px;
-  margin-bottom: 30px;
-}
-
-.detalle-producto ul li {
-  margin-bottom: 8px;
-  font-size: 15px;
-}
-.caracteristicas-producto {
-  margin-top: 20px;
-  padding: 15px;
-  background-color: #f1f5f9;
-  border-radius: 8px;
-  max-width: 600px;
-  transition: max-height 0.3s ease, opacity 0.3s ease;
-  overflow: hidden;
-  max-height: 1000px; /* valor alto para cuando está visible */
-  opacity: 1;
-}
-
-.caracteristicas-producto.oculto {
-  max-height: 0;
-  opacity: 0;
-  padding: 0 15px;
-  pointer-events: none;
-}
-
-
-/* Responsive */
-@media (max-width: 600px) {
-  .detalle-producto {
-    padding: 20px;
-  }
-
-  form select,
-  form input[type="number"] {
-    max-width: 100%;
-  }
-}
-
+    @media(max-width:600px){ .detalle-producto{padding:20px;} form select, form input[type="number"]{max-width:100%;} }
   </style>
 </head>
 <body>
+  <!-- Barra superior -->
   <header class="barra-superior">
-      <div class="contenedor-header">
-      <div class="logo">
-        <img src="/uploads/logo.png" alt="Logo Berlande" />
-        <h1>Berlande</h1>
-      </div>
-
+    <div class="logo">
+      <img src="/uploads/logo.png" alt="Logo Berlande">
+      <h1>Berlande</h1>
+    </div>
     <a href="/carrito">
       <div class="carrito-container">
         <img src="/uploads/carrito.png" alt="Carrito" class="icono-carrito">
@@ -218,72 +53,137 @@ form button:hover {
     </a>
   </header>
 
+  <!-- Contenido principal -->
   <main class="detalle-producto">
     <h1><%= producto.nombre %></h1>
 
-       <form action="/agregar-carrito/<%= producto.id %>" method="post">
-      <% if (producto.imagen_url) { %>
-        <img src="/<%= producto.imagen_url.replace(/^\/+/, '') %>" alt="Imagen del producto" style="max-width: 300px;">
-      <% } else { %>
-        <p>Sin imagen disponible.</p>
+    <% if(producto.imagen_url){ %>
+      <img src="/<%= producto.imagen_url.replace(/^\/+/, '') %>" alt="<%= producto.nombre %>">
+    <% } else { %>
+      <p>Sin imagen disponible</p>
+    <% } %>
+
+    <p><strong>Precio:</strong> $<span id="precio-mostrar"><%= producto.precioVenta %></span> CLP</p>
+    <p><strong>Categoría:</strong> <%= producto.categoriaNombre || 'Sin categoría' %></p>
+    <% if(producto.marcaNombre){ %>
+      <p><strong>Marca:</strong> <%= producto.marcaNombre %></p>
+    <% } %>
+    <p><strong>Stock disponible:</strong> <%= producto.stock %></p>
+    <p><strong>Descripción:</strong> <%= producto.descripcion %></p>
+
+    <form action="/agregar-carrito/<%= producto.id %>" method="post">
+      <% if(variedades && variedades.length > 0){ %>
+        <label>Color:</label>
+        <div class="colores-container" id="colores-container">
+          <% colores.forEach(c => { %>
+            <div class="color-swatch" 
+                 data-color="<%= c %>" 
+                 onclick="selectColor(this)">
+            </div>
+          <% }) %>
+        </div>
+        <input type="hidden" name="color" id="color-input" required>
       <% } %>
+      
 
-      <p><strong>Precio:</strong> $<%= producto.precioVenta %>  CLP</p>
-   
+        <% if(tallas && tallas.length > 0){ %>
+          <label for="talla">Talla:</label>
+          <select name="talla" id="talla" required>
+            <option value="">-- Selecciona una talla --</option>
+            <% tallas.forEach(t => { %>
+              <option value="<%= t %>"><%= t %></option>
+            <% }) %>
+          </select>
+        <% } %>
 
-       <% if (producto.marcaNombre) { %>
-  <p><strong>Marca:</strong> <%= producto.marcaNombre %></p>
-<% } %>
-
-  
-<% if (variedades && variedades.length > 0) { %>
-  <label for="variedad">Selecciona Variedad (Color | Talla):</label>
-  <select name="id_Producto_Variedades" id="variedad" required>
-    <option value="">-- Selecciona una opción --</option>
-    <% variedades.forEach(v => { %>
-      <option value="<%= v.id %>">
-        Color: <%= v.color %> | Talla: <%= v.talla %> | Stock: <%= v.stock %> | Precio: $<%= Number(v.precio).toFixed(2) %>
-      </option>
-    <% }) %>
-  </select>
-<% } %>
-
-   
-          <p><strong>Stock disponible:</strong> <%= producto.stock %></p>
+        <input type="hidden" name="id_Producto_Variedades" id="variedad-input" required>
+      
 
       <label for="cantidad">Cantidad:</label>
-     <input type="number" id="cantidad" name="cantidad" value="1" min="1" max="<%= producto.stock %>" required>
-      <br><br>
-   
-         
-            <button type="submit">Agregar al Carrito</button>
+      <input type="number" name="cantidad" id="cantidad" value="1" min="1" max="<%= producto.stock %>" required><br>
 
-         <button id="btn-ver-caracteristicas" type="button">Ver características</button>
-      <% if (caracteristicas && caracteristicas.length > 0) { %>
-        <h3>Características del producto</h3>
-        <ul>
-          <% caracteristicas.forEach(car => { %>
-            <li><strong><%= car.nombre_caracteristica %>:</strong> <%= car.valor_caracteristica %></li>
-          <% }) %>
-        </ul>
-              
-       
-      <% } %>
-
-     
+      <button type="submit">Agregar al Carrito</button>
     </form>
+    <!-- Características del producto -->
+<% if(caracteristicas && caracteristicas.length > 0){ %>
+  <button id="btn-ver-caracteristicas" type="button">Ver características</button>
+  <div id="caracteristicas-producto" class="caracteristicas-producto oculto">
+    <h3>Características del producto</h3>
+    <ul>
+      <% caracteristicas.forEach(car => { %>
+        <li><strong><%= car.nombre_caracteristica %>:</strong> <%= car.valor_caracteristica %></li>
+      <% }) %>
+    </ul>
+  </div>
+<% } %>
+
   </main>
-<script>
-  const btn = document.getElementById('btn-ver-caracteristicas');
-  const seccion = document.getElementById('caracteristicas-producto');
 
-  btn.addEventListener('click', () => {
-    seccion.classList.toggle('oculto');
-    btn.textContent = seccion.classList.contains('oculto') ? 'Ver características' : 'Ocultar características';
-  });
-</script>
-
-
-
+  <script>
+    // Datos del backend
+    const variedades = JSON.parse('<%- JSON.stringify(variedades || []) %>');
+    const producto = JSON.parse('<%- JSON.stringify(producto) %>');
+  
+    // Crear los círculos de color dinámicamente
+    const coloresContainer = document.getElementById('colores-container');
+    if(coloresContainer && variedades.length > 0){
+      // Limpiar contenedor por si hay algo
+      coloresContainer.innerHTML = '';
+      const coloresUnicos = [...new Set(variedades.map(v => v.color))]; // solo colores únicos
+      coloresUnicos.forEach(color => {
+        const colorObj = variedades.find(v => v.color === color);
+        const div = document.createElement('div');
+        div.className = 'color-swatch';
+        div.style.backgroundColor = colorObj.colorHex;
+        div.dataset.color = color;
+        div.onclick = () => selectColor(div);
+        coloresContainer.appendChild(div);
+      });
+    }
+  
+    function selectColor(el){
+      document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+      el.classList.add('selected');
+      document.getElementById('color-input').value = el.dataset.color;
+      actualizarPrecio();
+    }
+  
+    const tallaSelect = document.getElementById('talla');
+    if(tallaSelect){
+      tallaSelect.addEventListener('change', actualizarPrecio);
+    }
+  
+    function actualizarPrecio(){
+      const color = document.getElementById('color-input').value;
+      const talla = tallaSelect ? tallaSelect.value : null;
+      const precioMostrar = document.getElementById('precio-mostrar');
+      const variedadInput = document.getElementById('variedad-input');
+  
+      if(!color || !talla){
+        precioMostrar.textContent = producto.precioVenta;
+        variedadInput.value = '';
+        return;
+      }
+  
+      const variedad = variedades.find(v => v.color === color && v.talla === talla);
+      if(variedad){
+        precioMostrar.textContent = variedad.precio;
+        variedadInput.value = variedad.id;
+      } else {
+        precioMostrar.textContent = producto.precioVenta;
+        variedadInput.value = '';
+      }
+    }
+  
+    const btnCarac = document.getElementById('btn-ver-caracteristicas');
+    const divCarac = document.getElementById('caracteristicas-producto');
+  
+    if(btnCarac){
+      btnCarac.addEventListener('click', () => {
+        divCarac.classList.toggle('oculto');
+      });
+    }
+  </script>
+  
 </body>
 </html>

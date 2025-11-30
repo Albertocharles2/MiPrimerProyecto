@@ -1,46 +1,164 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel de  Administrador</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Panel de Administrador</title>
+  <style>
+    :root{
+      --bg: #f5f7fb;
+      --sidebar: #1f2430;
+      --sidebar-hover: #2f3445;
+      --primary: #007bff;
+      --card: #ffffff;
+      --text: #222;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, "Segoe UI", Roboto, Arial, sans-serif;background:var(--bg);color:var(--text);}
+    /* Layout */
+    .app{display:grid;grid-template-columns:250px 1fr;min-height:100vh;}
+    /* Sidebar */
+    .sidebar{
+      background:var(--sidebar);
+      color:white;
+      padding:20px;
+      transition:transform .25s ease;
+    }
+    .sidebar h2{margin:0 0 14px 0;font-size:18px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.06);padding-bottom:10px;}
+    .sidebar ul{list-style:none;padding:0;margin:0}
+    .sidebar li{margin:8px 0}
+    .sidebar a{display:block;color:inherit;text-decoration:none;padding:8px;border-radius:6px;}
+    .sidebar a:hover{background:var(--sidebar-hover)}
+    /* Content */
+    .contenido{display:flex;flex-direction:column;min-height:100vh}
+    header{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:14px 18px;background:var(--card);border-bottom:1px solid #e6e9ef;
+      box-shadow:0 2px 6px rgba(20,20,30,0.02);
+    }
+    header h1{margin:0;font-size:18px;}
+    .menu-toggle{display:none;background:none;border:0;font-size:22px;cursor:pointer}
+    main.main{padding:20px;flex:1;overflow:auto}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+    .card{
+      background:var(--card);padding:14px;border-radius:10px;box-shadow:0 6px 18px rgba(30,40,60,0.04);
+      display:flex;flex-direction:column;gap:8px;
+    }
+    .card .row{display:flex;align-items:center;justify-content:space-between}
+    .links a{margin-left:10px;color:var(--primary);text-decoration:none;font-size:14px}
+    .links a:hover{text-decoration:underline}
+
+    /* Overlay for mobile */
+    .overlay{
+      position:fixed;inset:0;background:rgba(0,0,0,0.4);opacity:0;visibility:hidden;transition:opacity .2s;
+      z-index:900;
+    }
+    .overlay.show{opacity:1;visibility:visible}
+
+    /* Mobile: sidebar hidden by default and toggleable */
+    @media (max-width: 768px){
+      .app{grid-template-columns:1fr}
+      .sidebar{
+        position:fixed;top:0;left:0;bottom:0;width:250px;z-index:1000;
+        transform:translateX(-100%);
+      }
+      .sidebar.open{transform:translateX(0)}
+      .menu-toggle{display:inline-block}
+    }
+  </style>
 </head>
 <body>
- <header>
-   <h1> biuenvenido al Panel de Administrador</h1> 
- </header>
- 
-    
+  <div class="app">
+    <!-- Sidebar (visible by default on desktop) -->
+    <aside id="sidebar" class="sidebar" aria-label="Navegación lateral">
+      <h2>Admin Panel</h2>
+      <ul>
+        <li><a href="/admin/listar">Gestionar producto</a></li>
+        <li><a href="/admin/usuarios">Gestionar clientes</a></li>
+        <li><a href="/admin/listar-proveedor">Listas proveedor</a></li>
+        <li><a href="/admin/listar-categorias">Listas categoría</a></li>
+        <li><a href="/admin/listar-marcas">Listas marca</a></li>
+        <li><a href="/listacontacto">Listas contactos</a></li>
+        <li><a href="/logout">Cerrar sesión</a></li>
+      </ul>
+    </aside>
 
+    <!-- Content -->
+    <div class="contenido">
+      <header>
+        <div style="display:flex;align-items:center;gap:12px">
+          <button id="btnMenu" class="menu-toggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+          <h1>Bienvenido al Panel de Administrador</h1>
+        </div>
+        <div>
+          <!-- Aquí podrías añadir avatar, busqueda o info del usuario -->
+        </div>
+      </header>
 
-    
-            
-        
-  
-        
-        
-        <ul>
-            <li><a href="/admin/listar">Gestionar producto</a></li>
-            <li><a href="/admin/usuarios">Gestionar clientes</a></li>
-            <li><a href="/logout">Cerrar Sesión</a></li>
-            <li><a href="/admin/listar-proveedor">  listas proveedor</a></li>
-             <li><a href="/admin/listar-categorias">  listas Categoria</a></li>
-             <li><a href="/admin/listar-marcas">  listas Marca</a></li>
-              <li><a href="/listacontacto">  listas Contactos</a></li>
-            
-            
+      <main class="main">
+        <h3>Productos</h3>
 
-              
-              <h3>Productos:</h3>
-              <% productos.forEach(producto => { %>
-                <div class="producto-item">
-                  <span><%= producto.nombre %> (ID: <%= producto.id %>)</span>
-                  <a href="/admin/lista-variedades/<%= producto.id %>/variedades" class="btn variedades">Lista Variedades</a>
-                  <li><a href="/admin/lista-caracteristicas/<%= producto.id %>">Listar Características</a></li>
+        <% if (productos && productos.length > 0) { %>
+          <div class="grid">
+            <% productos.forEach(producto => { %>
+              <article class="card">
+                <div class="row">
+                  <div>
+                    <div style="font-weight:600"><%= producto.nombre %></div>
+                    <div style="font-size:13px;color:#666">ID: <%= producto.id %></div>
+                  </div>
+                  <div style="text-align:right">
+                    <!-- aquí puedes poner badge o stock -->
+                  </div>
                 </div>
-              <% }) %>
-              
-        </ul>
+
+                <div class="links">
+                  <a href="/admin/lista-variedades/<%= producto.id %>/variedades">Lista Variedades</a>
+                  <a href="/admin/lista-caracteristicas/<%= producto.id %>">Listar Características</a>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <p>No hay productos registrados.</p>
+        <% } %>
+      </main>
     </div>
+
+    <!-- Overlay (solo para móvil cuando el sidebar está abierto) -->
+    <div id="overlay" class="overlay" tabindex="-1" aria-hidden="true"></div>
+  </div>
+
+  <script>
+    const sidebar = document.getElementById('sidebar');
+    const btn = document.getElementById('btnMenu');
+    const overlay = document.getElementById('overlay');
+
+    function openMenu(){
+      sidebar.classList.add('open');
+      overlay.classList.add('show');
+      btn.setAttribute('aria-expanded','true');
+      overlay.setAttribute('aria-hidden','false');
+    }
+    function closeMenu(){
+      sidebar.classList.remove('open');
+      overlay.classList.remove('show');
+      btn.setAttribute('aria-expanded','false');
+      overlay.setAttribute('aria-hidden','true');
+    }
+    function toggleMenu(){
+      if(sidebar.classList.contains('open')) closeMenu(); else openMenu();
+    }
+
+    btn.addEventListener('click', toggleMenu);
+    overlay.addEventListener('click', closeMenu);
+
+    // Si el usuario cambia el tamaño a desktop, cerrar el menú móvil (por seguridad)
+    window.addEventListener('resize', ()=>{
+      if(window.innerWidth > 768){
+        closeMenu();
+      }
+    });
+  </script>
 </body>
 </html>

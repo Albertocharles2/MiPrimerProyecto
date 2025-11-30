@@ -82,17 +82,20 @@
 <body>
   <div class="factura">
     <!-- Header -->
-     <h1>Berstore</h1>
-     <p> berstore rut 19.322.222-2  avnda san luis Quiaca #619</p>
+ 
+    <h2>Factura Electrónica</h2>
+    <h1>Berstore</h1>
+      <p> berstore Rut 19.322.222-2  Avnda. san luis Quilicura #619</p>
     <div class="header">
       <img src="/uploads/logo.png" alt="Logo berstore">
       <div class="info-factura">
         <p><strong>Factura #: </strong><%= factura?.id || 'N/A' %></p>
         <p><strong>Fecha:</strong> <%= new Date(factura?.fecha || Date.now()).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' }) %></p>
       </div>
+   
     </div>
 
-    <h2>Factura Electrónica</h2>
+    
 
     <!-- Datos del cliente -->
     <div class="datos-cliente">

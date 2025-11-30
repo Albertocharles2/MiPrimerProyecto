@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registrar Domicilio</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 2rem;
+    }
+    label {
+      font-weight: bold;
+    }
+    input, select, textarea {
+      width: 300px;
+      padding: 0.5rem;
+      margin-bottom: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      display: block;
+    }
+    button {
+      padding: 0.7rem 1.5rem;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    .mensaje {
+      color: green;
+      font-weight: bold;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <h2>Registrar domicilio</h2>
+
+  <!-- Mensaje de éxito / error -->
+  <div id="mensaje" class="mensaje"></div>
+
+  <form id="formDireccion" action="/enviar-direccion" method="POST">
+    <label for="calle">Calle:</label>
+    <input type="text" id="calle" name="calle" required />
+
+    <label for="ciudad">Ciudad:</label>
+    <input type="text" id="ciudad" name="ciudad" required />
+
+    <label for="region">Región:</label>
+    <input type="text" id="region" name="region" required />
+
+    <label for="codigo_postal">Código Postal:</label>
+    <input type="text" id="codigo_postal" name="codigo_postal" />
+
+    <label for="pais">País:</label>
+    <input type="text" id="pais" name="pais" required />
+
+    <label for="telefono">Teléfono:</label>
+    <input type="tel" id="telefono" name="telefono" required />
+
+    <button type="submit">Registrar domicilio</button>
+  </form>
+
+  <script>
+    // Opcional: mostrar mensaje dinámico sin recargar
+    const form = document.getElementById('formDireccion');
+    const mensajeDiv = document.getElementById('mensaje');
+
+    form.addEventListener('submit', function() {
+      mensajeDiv.textContent = 'Registrando domicilio...';
+    });
+  </script>
+</body>
+</html>

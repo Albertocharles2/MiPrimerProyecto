@@ -13,6 +13,7 @@
   <table border="1" cellpadding="5">
     <thead>
       <tr>
+        <th>producto</th>
         <th>Color</th>
         <th>Talla</th>
         <th>Stock</th>
@@ -24,8 +25,9 @@
     <tbody>
       <% variedades.forEach(v => { %>
         <tr>
-          <td><%= v.color %></td>
-          <td><%= v.talla %></td>
+          <td><%= v.id_Producto %></td>
+          <td><%= v.id_Color %></td>
+          <td><%= v.id_Talla %></td>
           <td><%= v.stock %></td>
           <td>$<%= v.precio %></td>
           <td>

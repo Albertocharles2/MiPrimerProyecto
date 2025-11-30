@@ -1,24 +1,35 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Perfil de Usuario</title>
-    <link rel="stylesheet" href="/css/estilo.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
 </head>
 <body>
-    <h1>Mi Perfil</h1>
 
-<ul>
-  <li><strong>Nombre:</strong> <%= usuario.nombre %> <%= usuario.apellido %></li>
-  <li><strong>RUT:</strong> <%= usuario.rut %></li>
-  <li><strong>Correo:</strong> <%= usuario.correo %></li>
-  <li><strong>Teléfono:</strong> <%= usuario.telefono %></li>
-  <li><strong>Dirección:</strong> <%= usuario.direccion || 'No registrada' %></li>
-</ul>
+  <h2>Mis pedidos</h2>
 
-<a href="/logout">Cerrar sesión</a>
 
-    
+  <h1>Mi Perfil</h1>
+
+  <% if (usuario) { %>
+    <div class="perfil-container">
+      <p><strong>Nombre:</strong> <%= usuario.nombre %> <%= usuario.apellido %></p>
+      <p><strong>RUT:</strong> <%= usuario.rut %></p>
+      <p><strong>Correo:</strong> <%= usuario.correo %></p>
+      <p><strong>Teléfono:</strong> <%= usuario.telefono %></p>
+      <p><strong>Dirección:</strong> <%= usuario.direccion || 'No registrada' %></p>
+  
+   
+      <a href="/usuario/editar-direccion" class="btn-editar">🏠 Editar domicilio</a>
+      <a href="/usuario/pedidos-activos" class="btn-historial">📄 Mis pedidos</a>
+    </div>
+  <% } else { %>
+    <p>No se encontró información del usuario.</p>
+    <a href="/login">Iniciar sesión</a>
+  <% } %>
+  
+
+  
 </body>
 </html>

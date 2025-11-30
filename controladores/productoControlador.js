@@ -52,7 +52,10 @@ exports.listarProductospublico = async (req, res) => {
   try {
     // Obtener productos con nombre de categoría y marca
     const [productos] = await pool.query(`
-      SELECT p.*, c.nombre AS categoriaNombre, ma.nombre AS marcaNombre, me.nombre AS medidaNombre
+      SELECT p.*, c.nombre AS categoriaNombre,
+       ma.nombre AS marcaNombre, 
+       me.nombre AS medidaNombre,
+      me.abreviatura AS medidaAbreviatura
       FROM productos p
       LEFT JOIN categorias c ON p.id_Categoria = c.id
       LEFT JOIN marcas ma ON p.id_Marca = ma.id
@@ -128,7 +131,7 @@ exports.listarProductos = async (req, res) => {
 
 
 
-// Mostrar formulario de agregar
+
 // Mostrar formulario para agregar producto
 exports.mostrarFormularioAgregar = async (req, res) => {
   res.render('admin/formulario', { producto: null });
@@ -245,21 +248,28 @@ exports.actualizarProductoEditar = async (req, res) => {
 };
 
 
-
 // Eliminar producto
 exports.eliminarProducto = async (req, res) => {
   const id = req.params.id;
   console.log('❌ Intentando eliminar producto ID:', id);
 
   try {
-    // Primero eliminar referencias en carrito_item
-    await pool.query('DELETE FROM carrito_item WHERE id_Producto = ?', [id]);
+    // 1️⃣ Eliminar referencias en carrito_item
+    await pool.query('DELETE FROM Carrito_item WHERE id_Producto = ?', [id]);
+
+    // 2️⃣ Eliminar referencias en Producto_Variedades
     await pool.query('DELETE FROM Producto_Variedades WHERE id_Producto = ?', [id]);
+
+    // 3️⃣ Eliminar referencias en DetalleVentas
     await pool.query('DELETE FROM DetalleVentas WHERE id_Producto = ?', [id]);
-    // Luego eliminar el producto
+
+    // 4️⃣ Eliminar referencias en Producto_Caracteristicas
+    await pool.query('DELETE FROM Producto_Caracteristicas WHERE id_Producto = ?', [id]);
+
+    // 5️⃣ Finalmente, eliminar el producto
     await pool.query('DELETE FROM Productos WHERE id = ?', [id]);
 
-
+    console.log(`✅ Producto ID ${id} eliminado correctamente`);
     res.redirect('/admin/listar');
 
   } catch (error) {
@@ -273,6 +283,7 @@ exports.eliminarProducto = async (req, res) => {
     return res.status(500).send('Error interno');
   }
 };
+
 
 
 
@@ -297,15 +308,12 @@ exports.verProducto = async (req, res) => {
        WHERE p.id = ?`,
       [idProducto]
     );
-    
 
-    if (resultado.length === 0) {
-      return res.status(404).send('Producto no encontrado');
-    }
+    if (resultado.length === 0) return res.status(404).send('Producto no encontrado');
 
     const producto = resultado[0];
 
-    // Capitalizar primera letra de marca y categoría
+    // Capitalizar primera letra
     producto.marcaNombre = producto.marcaNombre
       ? producto.marcaNombre.charAt(0).toUpperCase() + producto.marcaNombre.slice(1)
       : null;
@@ -313,7 +321,7 @@ exports.verProducto = async (req, res) => {
       ? producto.categoriaNombre.charAt(0).toUpperCase() + producto.categoriaNombre.slice(1)
       : null;
 
-    // 2️⃣ Consultar características
+    // 2️⃣ Características
     const [caracteristicas] = await pool.query(
       `SELECT nombre_caracteristica, valor_caracteristica
        FROM Producto_Caracteristicas
@@ -321,19 +329,23 @@ exports.verProducto = async (req, res) => {
       [idProducto]
     );
 
-    // 3️⃣ Consultar variedades (colores y tallas disponibles)
+    // 3️⃣ Consultar variedades con colores y tallas desde tablas separadas
     const [variedadesRaw] = await pool.query(
-      `SELECT id, color, talla, stock, precio, imagen_url
-       FROM Producto_Variedades
-       WHERE id_Producto = ?`,
+      `SELECT pv.id, pv.stock, pv.precio, pv.imagen_url, 
+              c.nombre AS color, c.codigo_hex AS colorHex, 
+              t.nombre AS talla
+       FROM Producto_Variedades pv
+       LEFT JOIN Colores c ON pv.id_Color = c.id
+       LEFT JOIN Tallas t ON pv.id_Talla = t.id
+       WHERE pv.id_Producto = ?`,
       [idProducto]
     );
 
-    // Crear arrays únicos de colores y tallas
+    // Arrays únicos de colores y tallas
     const colores = [...new Set(variedadesRaw.map(v => v.color))];
     const tallas = [...new Set(variedadesRaw.map(v => v.talla))];
 
-    // 4️⃣ Calcular total de productos en carrito
+    // 4️⃣ Total de productos en carrito
     let totalCarrito = 0;
     if (carritoId) {
       const [resCantidad] = await pool.query(
@@ -353,6 +365,7 @@ exports.verProducto = async (req, res) => {
       totalCarrito,
       usuario: req.session.usuario || null
     });
+
   } catch (error) {
     console.error('Error al obtener el producto:', error);
     res.status(500).send('Error interno del servidor');
@@ -426,7 +439,7 @@ exports.guardarVariedad = async (req, res) => {
   const idProducto = req.params.id;
 
   await pool.query(
-    `INSERT INTO Producto_Variedades (id_Producto, color, talla, stock, precio, imagen_url)
+    `INSERT INTO Producto_Variedades (id_Producto, id_Color, id_Talla, stock, precio, imagen_url)
      VALUES (?, ?, ?, ?, ?, ?)`,
     [idProducto, color, talla, stock, precio, imagen]
   );
@@ -445,12 +458,12 @@ exports.mostrarEditarVariedad = async (req, res) => {
 
 // Actualizar variedad
 exports.actualizarVariedad = async (req, res) => {
-  const { color, talla, stock, precio } = req.body;
+  const { id_Color, id_Talla, stock, precio } = req.body;
   const { id, idVariedad } = req.params;
   const imagen = req.file ? req.file.filename : null;
 
-  let sql = 'UPDATE Producto_Variedades SET color=?, talla=?, stock=?, precio=?';
-  const params = [color, talla, stock, precio];
+  let sql = 'UPDATE Producto_Variedades SET id_Color=?, id_Talla=?, stock=?, precio=?';
+  const params = [id_Color, id_Talla, stock, precio];
 
   if (imagen) {
     sql += ', imagen_url=?';

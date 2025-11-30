@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Detalle Pedido</title>
+  <link rel="stylesheet" href="/assets/estilos.css">
+</head>
+<body>
+    <h1>Detalle del Pedido <%= pedido ? pedido.pedido_id : '' %></h1>
+
+    <% if (pedido) { %>
+      <p>Fecha: <%= pedido.fecha.toLocaleDateString() %></p>
+      <p>Estado: <%= pedido.estado %></p>
+    
+      <table border="1" cellpadding="8">
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% let total = 0; %>
+          <% detalles.forEach(d => { %>
+            <tr>
+              <td><%= d.producto %></td>
+              <td><%= d.cantidad %></td>
+              <td>$<%= d.subtotal %></td>
+            </tr>
+            <% total += Number(d.subtotal); %>
+          <% }) %>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2"><strong>Total</strong></td>
+            <td><strong>$<%= total.toFixed(2) %></strong></td>
+          </tr>
+        </tfoot>
+      </table>
+    <% } else { %>
+      <p>No se encontró este pedido.</p>
+    <% } %>
+    
+</body>
+</html>

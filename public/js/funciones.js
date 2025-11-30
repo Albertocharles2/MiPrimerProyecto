@@ -255,3 +255,8 @@ document.addEventListener('click', (e) => {
     menuCuenta.classList.remove('mostrar');
   }
 });
+
+
+
+
+

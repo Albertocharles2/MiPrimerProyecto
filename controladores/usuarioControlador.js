@@ -108,6 +108,7 @@ exports.mostrarListarUsuarios = async (req, res) => {
 
 // Eliminar usuario y todos sus registros relacionados
 
+
 exports.eliminarUsuario = async (req, res) => {
   const { id } = req.params;
 
@@ -150,13 +151,20 @@ exports.eliminarUsuario = async (req, res) => {
       WHERE v.id_Usuario = ?
     `, [id]);
 
-    // 7️⃣ Borrar pedidos del usuario (incluye domicilios)
-    await pool.query('DELETE FROM Pedidos WHERE id_Usuario = ?', [id]);
+    // 7️⃣ Desvincular pedidos del usuario (no borrar)
+    await pool.query(`
+      UPDATE Pedidos 
+      SET id_Usuario = NULL, id_Direccion = NULL 
+      WHERE id_Usuario = ?
+    `, [id]);
 
-    // 8️⃣ Borrar ventas del usuario
+    // 8️⃣ Desvincular direcciones del usuario
+    await pool.query('UPDATE Direcciones SET id_Usuario = NULL WHERE id_Usuario = ?', [id]);
+
+    // 9️⃣ Borrar ventas del usuario
     await pool.query('DELETE FROM Ventas WHERE id_Usuario = ?', [id]);
 
-    // 9️⃣ Finalmente, borrar el usuario
+    // 🔟 Finalmente, borrar el usuario
     const [resultado] = await pool.query('DELETE FROM Usuarios WHERE id = ?', [id]);
 
     if (resultado.affectedRows === 0) {
@@ -179,7 +187,6 @@ exports.eliminarUsuario = async (req, res) => {
 
 
 
-
 //mostra panel de usuario
 
 exports.mostrarpanelUsuario = async (req, res) => {
@@ -190,22 +197,25 @@ exports.mostrarpanelUsuario = async (req, res) => {
     const [productos] = await pool.query(
       `SELECT p.*, 
               m.nombre AS marcaNombre, 
-              c.nombre AS categoriaNombre
+              c.nombre AS categoriaNombre,
+              ma. nombre AS medidaNombre,
+              ma.abreviatura AS medidaAbreviatura
        FROM Productos p
        LEFT JOIN Marcas m ON p.id_Marca = m.id
+       LEFT JOIN Medidas ma ON p.id_Medida = ma.id
        LEFT JOIN Categorias c ON p.id_Categoria = c.id`
     );
 
-    // Consulta pedidos del usuario
-    const [pedidos] = await pool.query(
-      'SELECT * FROM Pedidos WHERE id_Usuario = ?',
+    // Consulta direcciones del usuario
+    const [direcciones] = await pool.query(
+      'SELECT * FROM Direcciones WHERE id_Usuario = ?',
       [idUsuario]
     );
 
     res.render('usuario/panel', {
       usuario: req.session.usuario,
       productos,
-      pedidos
+      direcciones
     });
   } catch (error) {
     console.error('Error al cargar panel:', error);
@@ -249,7 +259,7 @@ exports.mostrarPerfil = async (req, res) => {
 
 
 
-// controllers/comprasController.js
+
 
 // Tu función
 exports.verComprasCliente = async (req, res) => {
@@ -263,8 +273,8 @@ exports.verComprasCliente = async (req, res) => {
         f.id AS facturaId,
         f.total,
         p.nombre AS producto,
-        pv.color,
-        pv.talla,
+        col.nombre AS color,
+        t.nombre AS talla,
         ci.cantidad,
         ci.precioUnitario,
         m.nombre AS marca,
@@ -276,6 +286,8 @@ exports.verComprasCliente = async (req, res) => {
       LEFT JOIN producto_variedades pv ON ci.id_Producto_Variedades = pv.id
       LEFT JOIN Marcas m ON p.id_Marca = m.id
       LEFT JOIN Categorias c ON p.id_Categoria = c.id
+      LEFT JOIN Colores col ON pv.id_Color = col.id
+      LEFT JOIN Tallas t ON pv.id_Talla = t.id
       WHERE f.id_Usuario = ?
     `;
     const params = [clienteId];

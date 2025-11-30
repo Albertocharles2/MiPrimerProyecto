@@ -5,21 +5,21 @@ const moment = require('moment');
 const pool = require('../config/db');
 
 exports.mostrarLogin = async (req, res) => {
-  res.render('login'); // Asegúrate de tener views/login.ejs
+  res.render('login'); 
 };
 
 exports.procesarLogin = async (req, res) => {
   try {
     let { correo, clave } = req.body;
 
-    // 1️⃣ Validar datos
+    //  Validar datos
     if (!correo || !clave) {
       return res.render('login', { error: 'Correo y clave son requeridos' });
     }
 
     correo = correo.trim().toLowerCase();
 
-    // 2️⃣ Buscar usuario
+    //  Buscar usuario
     const [results] = await pool.query(
       `SELECT * FROM Usuarios WHERE LOWER(correo) = ? LIMIT 1`,
       [correo]
@@ -35,13 +35,13 @@ exports.procesarLogin = async (req, res) => {
       return res.render('login', { error: 'Usuario inactivo' });
     }
 
-    // 3️⃣ Comparar contraseña
+    //  Comparar contraseña
     const match = await bcrypt.compare(clave, usuario.password_hash);
     if (!match) {
       return res.render('login', { error: 'Contraseña incorrecta' });
     }
 
-    // 4️⃣ Crear sesión
+    //  Crear sesión
     req.session.usuario = {
       id: usuario.id,
       nombre: usuario.nombre,
@@ -51,7 +51,7 @@ exports.procesarLogin = async (req, res) => {
       rol: usuario.rol
     };
 
-    // 5️⃣ Manejo de carrito
+    //  Manejo de carrito
     if (req.session.token_carrito) {
       // Eliminar cualquier carrito activo previo del usuario
       await pool.query(
@@ -87,7 +87,7 @@ exports.procesarLogin = async (req, res) => {
       delete req.session.token_carrito;
     }
 
-    // 6️⃣ Redirección según rol
+    // 6 Redirección según rol
     return res.redirect(usuario.rol === 'admin' ? '/admin/panel' : '/usuario/panel');
 
   } catch (error) {

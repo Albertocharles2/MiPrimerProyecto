@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+  <h2>Pedidos Activos</h2>
+
+<% if (pedidos.length === 0) { %>
+  <p>No tienes pedidos activos.</p>
+<% } else { %>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Fecha</th>
+        <th>Total</th>
+        <th>Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% pedidos.forEach(pedido => { %>
+        <tr>
+          <td><%= pedido.id %></td>
+          <td><%= pedido.fecha.toLocaleDateString() %></td>
+          <td>$<%= pedido.total %></td>
+          <td><%= pedido.estado %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+<% } %>
+
+  
+</body>
+</html>

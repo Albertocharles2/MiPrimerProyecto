@@ -9,7 +9,7 @@ const productoControlador = require('../controladores/productoControlador');
 const usuarioControlador = require('../controladores/usuarioControlador');
 const medidacontrolador =require ('../controladores/medidaControlador');
 const contactoControlador =require ('../controladores/contactoControlador');
-
+const pedidoControlador = require('../controladores/pedidoControlador');
 // Configura Multer 
 const storage = multer.diskStorage({
     destination: './public/uploads/',
@@ -58,8 +58,12 @@ router.get('/listacontacto',soloAdmin, contactoControlador.mostrarListarContacto
 
 // mostrar ruta para ver compras del cliente
 router.get('/admin/cliente/:id/compras', soloAdmin, usuarioControlador.verComprasCliente);
+// mostra ruta para ver pedidos del usuario
+router.get('/admin/cliente/:id/pedidos', soloAdmin, pedidoControlador.mostrarPedidosUsuario);
 
-
+// ruta para cambiar estado del pedido
+router.get('/admin/pedidos/:id/detalle', soloAdmin, pedidoControlador.verDetallePedido);
+router.post('/admin/pedidos/:id/cambiar-estado', soloAdmin, pedidoControlador.cambiarEstadoPedido);
 
 // Listar variedades de un producto
 router.get('/admin/lista-variedades/:id/variedades', soloAdmin, productoControlador.mostrarlistarVariedades);

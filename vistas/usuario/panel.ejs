@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Super Tienda</title>
+  <title>Panel de usuario</title>
   <link rel="stylesheet" href="/css/estilo.css">
 </head>
 <body>
@@ -41,10 +41,13 @@
       <button id="btnCuenta" class="btn-cuenta">Mi cuenta ⌄</button>
       <div id="menuCuenta" class="menucuenta oculto">
         <a href="/perfil">👤 Ver perfil</a>
-        <a href="/pedido">❗ Registrar domicilio</a>
-        <a href="/usuario/pedido">✏️ Editar domicilio</a>
+        <a href="/direccion">❗ Registrar domicilio</a>
+        <a href="/usuario/editar-direccion">✏️ Editar domicilio</a>
+        <a href="/usuario/pedidos-activos">📄 Historial de pedidos</a>
         <a href="/logout">🚪 Cerrar sesión</a>
       </div>
+    </div>
+    
   </nav>
   
 
@@ -84,9 +87,9 @@
           </div>
 
           <h3 class="producto-nombre"><%= p.nombre %></h3>
-          <h3 class="producto-Marca"><%= p.marcaNombre || 'Sin marca' %></h3>
-
           <p class="producto-descripcion"><%= p.descripcion %></p>
+          <h3 class="producto-Marca"><%= p.marcaNombre || 'Sin marca' %></h3>
+          <h3 class="producto-Medida"><%= p.medidaAbreviatura || 'Sin medida' %></h3>
           <p class="precio">Precio normal (IVA incluido): $<%= p.precioVenta.toLocaleString('es-CL') %></p>
           <% if (p.precio_oferta) { %>
             <p class="precio-oferta"> precio Oferta: $<%= p.precio_oferta.toLocaleString('es-CL') %></p>
